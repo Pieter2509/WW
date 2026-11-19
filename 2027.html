@@ -306,6 +306,18 @@
   .wk-score { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--ink-muted); letter-spacing: 0.08em; text-align: right; white-space: nowrap; }
   .wk-score b { color: var(--lime); font-size: 0.95rem; }
 
+  /* Vakanties & feestdagen */
+  .wk-cal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: -4px; }
+  .cal { display: inline-flex; align-items: center; gap: 7px; font-size: 0.74rem; padding: 3px 10px 3px 4px; border-radius: 100px; border: 1px solid transparent; line-height: 1.3; }
+  .cal .land { font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; font-weight: 600; letter-spacing: 0.08em; padding: 2px 6px; border-radius: 100px; background: rgba(240,235,224,0.12); color: var(--ink); }
+  .cal.vak { background: rgba(74,138,106,0.16); color: #8fd1ae; }
+  .cal.feest { background: rgba(255,94,31,0.13); color: #ff9a6e; }
+  .cal.info { background: rgba(240,235,224,0.06); color: var(--ink-soft); }
+  .cal.na { background: transparent; border-style: dashed; border-color: currentColor; opacity: 0.8; }
+  .top-card .wk-cal { margin: 14px 0 0; }
+  .legend i.sq { border-radius: 3px; }
+  .cal-note { margin-top: 12px; font-size: 0.8rem; color: var(--ink-muted); }
+
   /* FOOTER */
   footer {
     padding: 80px 48px 32px;
@@ -418,12 +430,16 @@
       <span><i style="background:#ffc83c"></i>misschien</span>
       <span><i style="background:var(--flame)"></i>kan niet</span>
       <span><i style="background:rgba(240,235,224,0.15)"></i>nog niet ingevuld</span>
+      <span><i class="sq" style="background:#4a8a6a"></i>schoolvakantie</span>
+      <span><i class="sq" style="background:#ff9a6e"></i>feestdag</span>
+      <span><i class="sq" style="border:1px dashed var(--ink-soft)"></i>valt op de maandag erna</span>
     </div>
     <div id="list"></div>
     <div class="bulk" id="bulk" hidden>
       <button class="vbtn" data-bulk="ja">Alles nog leeg → kan</button>
       <button class="vbtn" data-bulk="clear">Mijn antwoorden wissen</button>
     </div>
+    <p class="cal-note">Vakanties NL = adviesdata Rijksoverheid per regio (scholen kunnen afwijken). BE = Vlaanderen (VL) en Wallonië-Brussel (FWB). Bronnen: rijksoverheid.nl, onderwijs.vlaanderen.be, Fédération Wallonie-Bruxelles.</p>
   </div>
 
   <div class="block">
@@ -510,6 +526,49 @@
     return Math.ceil(((t - y) / 86400000 + 1) / 7);
   };
 
+  // Schoolvakanties en feestdagen NL + BE (sep t/m dec 2027)
+  const D = (y, m, d) => new Date(y, m - 1, d);
+  const KALENDER = [
+    // Nederland
+    { land: 'NL', type: 'vak',   van: D(2027, 7, 24),  tot: D(2027, 9, 5),   naam: 'Zomervakantie Zuid' },
+    { land: 'NL', type: 'vak',   van: D(2027, 10, 16), tot: D(2027, 10, 24), naam: 'Herfstvakantie Noord + Midden' },
+    { land: 'NL', type: 'vak',   van: D(2027, 10, 23), tot: D(2027, 10, 31), naam: 'Herfstvakantie Zuid' },
+    { land: 'NL', type: 'info',  van: D(2027, 12, 5),  tot: D(2027, 12, 5),  naam: 'Pakjesavond (geen vrije dag)' },
+    { land: 'NL', type: 'vak',   van: D(2027, 12, 25), tot: D(2028, 1, 9),   naam: 'Kerstvakantie' },
+    { land: 'NL', type: 'feest', van: D(2027, 12, 25), tot: D(2027, 12, 25), naam: '1e Kerstdag' },
+    { land: 'NL', type: 'feest', van: D(2027, 12, 26), tot: D(2027, 12, 26), naam: '2e Kerstdag' },
+    // België
+    { land: 'BE', type: 'feest', van: D(2027, 9, 27),  tot: D(2027, 9, 27),  naam: 'Feest Franse Gemeenschap (scholen FWB vrij)' },
+    { land: 'BE', type: 'vak',   van: D(2027, 10, 25), tot: D(2027, 11, 7),  naam: 'Herfstvakantie FWB' },
+    { land: 'BE', type: 'vak',   van: D(2027, 11, 1),  tot: D(2027, 11, 7),  naam: 'Herfstvakantie VL' },
+    { land: 'BE', type: 'feest', van: D(2027, 11, 1),  tot: D(2027, 11, 1),  naam: 'Allerheiligen' },
+    { land: 'BE', type: 'feest', van: D(2027, 11, 11), tot: D(2027, 11, 11), naam: 'Wapenstilstand' },
+    { land: 'BE', type: 'feest', van: D(2027, 12, 25), tot: D(2027, 12, 25), naam: 'Kerstmis' },
+    { land: 'BE', type: 'vak',   van: D(2027, 12, 27), tot: D(2028, 1, 9),   naam: 'Kerstvakantie VL + FWB' },
+  ];
+  const DAGEN = ['zo','ma','di','wo','do','vr','za'];
+  const kortDatum = dt => `${dt.getDate()} ${KORT[dt.getMonth()]}`;
+  const periode = e => e.van.getTime() === e.tot.getTime()
+    ? `${DAGEN[e.van.getDay()]} ${kortDatum(e.van)}`
+    : `${kortDatum(e.van)} – ${kortDatum(e.tot)}`;
+
+  function kalenderVoor(w) {
+    const ma = new Date(w.zo); ma.setDate(ma.getDate() + 1);
+    const uit = [];
+    KALENDER.forEach(e => {
+      if (e.van <= w.zo && e.tot >= w.do) uit.push({ e, na: false });
+      else if (e.van <= ma && e.tot >= ma) uit.push({ e, na: true }); // begint op de maandag erna
+    });
+    return uit;
+  }
+  function kalenderHtml(w) {
+    const items = kalenderVoor(w);
+    if (!items.length) return '';
+    return `<div class="wk-cal">${items.map(({ e, na }) =>
+      `<span class="cal ${e.type}${na ? ' na' : ''}" title="${na ? 'Valt op de maandag na het weekend' : ''}"><span class="land">${e.land}</span>${e.naam} · ${periode(e)}</span>`
+    ).join('')}</div>`;
+  }
+
   let ik = '';
   try { ik = localStorage.getItem(NAAM_KEY) || ''; } catch (e) {}
   if (!CREW.includes(ik)) ik = '';
@@ -575,6 +634,7 @@
         <div class="top-date">${label(x.w)}</div>
         <div class="top-score"><b>${x.s.ja.length}</b> kan · ${x.s.misschien.length} misschien · ${x.s.nee.length} kan niet${x.s.leeg.length ? ' · ' + x.s.leeg.length + ' open' : ''}</div>
         <div class="pill-row">${pills(x.s)}</div>
+        ${kalenderHtml(x.w)}
       </div>`).join('');
   }
 
@@ -598,6 +658,7 @@
                 <button class="vbtn nee${mijn === 'nee' ? ' on' : ''}" data-v="nee">Kan niet</button>
               </div>
               <div class="wk-score"><b>${s.ja.length}</b>/${CREW.length}</div>
+              ${kalenderHtml(w)}
             </div>`;
           }).join('')}
         </div>
