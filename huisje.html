@@ -308,6 +308,7 @@
     transition: opacity 0.3s;
   }
   .gallery-item:hover .label { opacity: 1; }
+  .gallery-item:last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: 16 / 7; }
 
   /* AMENITIES */
   section.amenities {
@@ -677,6 +678,7 @@
 
     .gallery-grid { grid-template-columns: 1fr; gap: 10px; }
     .gallery-item { aspect-ratio: 16 / 11; }
+    .gallery-item:last-child:nth-child(odd) { aspect-ratio: 16 / 11; }
     .gallery-item .label { opacity: 1; }
 
     .amen-grid { grid-template-columns: repeat(2, 1fr); }
@@ -836,7 +838,7 @@
 
 <section class="hero-image">
   <div class="hero-image-inner">
-    <img src="huisje/voorkant.jpg" data-remote="https://fr.ardennes-etape.be/maisons-de-vacances-ardennes/Ciney/Maison-de-vacances-Sauna-Piscine-107841-01/Maison_FicheV2-Maisons-de-vacances-107841-01-Ciney-1606313-1L.jpg" onerror="huisjeFoto(this)" alt="Vooraanzicht van Le Nid de Barcenal" loading="lazy">
+    <img src="huisje/voorkant.jpg" onerror="huisjeFoto(this)" alt="Vooraanzicht van Le Nid de Barcenal" loading="lazy">
     <div class="hero-image-tag">Editie negen / 25 november 2027</div>
   </div>
 </section>
@@ -850,20 +852,64 @@
 <section class="gallery">
   <div class="gallery-grid">
     <div class="gallery-item">
-      <img src="huisje/interieur.jpg" data-remote="https://fr.ardennes-etape.be/maisons-de-vacances-ardennes/Ciney/Maison-de-vacances-Sauna-Piscine-107841-01/Maison_FicheV2Carre-Maisons-de-vacances-107841-01-Ciney-1606310-1L.jpg" onerror="huisjeFoto(this)" alt="Interieur" loading="lazy">
-      <div class="label">Het huis</div>
+      <img src="huisje/buitenkant.jpg" onerror="huisjeFoto(this)" alt="Buitenkant" loading="lazy">
+      <div class="label">Buitenkant</div>
     </div>
     <div class="gallery-item">
-      <img src="huisje/zwembad.jpg" data-remote="https://fr.ardennes-etape.be/maisons-de-vacances-ardennes/Ciney/Maison-de-vacances-Sauna-Piscine-107841-01/Maison_FicheV2Carre-Maisons-de-vacances-107841-01-Ciney-1608648-1L.jpg" onerror="huisjeFoto(this)" alt="Zwembad" loading="lazy">
+      <img src="huisje/zwembad.jpg" onerror="huisjeFoto(this)" alt="Het zwembad" loading="lazy">
       <div class="label">Het zwembad</div>
     </div>
     <div class="gallery-item">
-      <img src="huisje/leefruimte.jpg" data-remote="https://fr.ardennes-etape.be/maisons-de-vacances-ardennes/Ciney/Maison-de-vacances-Sauna-Piscine-107841-01/Maison_FicheV2Carre-Maisons-de-vacances-107841-01-Ciney-1606281-1L.jpg" onerror="huisjeFoto(this)" alt="Leefruimte" loading="lazy">
-      <div class="label">De leefruimte</div>
+      <img src="huisje/jacuzzi.jpg" onerror="huisjeFoto(this)" alt="Jacuzzi" loading="lazy">
+      <div class="label">Jacuzzi</div>
     </div>
     <div class="gallery-item">
-      <img src="huisje/buiten.jpg" data-remote="https://fr.ardennes-etape.be/maisons-de-vacances-ardennes/Ciney/Maison-de-vacances-Sauna-Piscine-107841-01/Maison_FicheV2Carre-Maisons-de-vacances-107841-01-Ciney-1606308-1L.jpg" onerror="huisjeFoto(this)" alt="Buitenkant" loading="lazy">
-      <div class="label">Buitenruimte</div>
+      <img src="huisje/sauna.jpg" onerror="huisjeFoto(this)" alt="Sauna &amp; infrarood" loading="lazy">
+      <div class="label">Sauna &amp; infrarood</div>
+    </div>
+    <div class="gallery-item">
+      <img src="huisje/woonkamer.jpg" onerror="huisjeFoto(this)" alt="De woonkamer" loading="lazy">
+      <div class="label">De woonkamer</div>
+    </div>
+    <div class="gallery-item">
+      <img src="huisje/pelletkachel.jpg" onerror="huisjeFoto(this)" alt="Bij de kachel" loading="lazy">
+      <div class="label">Bij de kachel</div>
+    </div>
+    <div class="gallery-item">
+      <img src="huisje/doorkijk.jpg" onerror="huisjeFoto(this)" alt="Doorkijk naar de speelkamer" loading="lazy">
+      <div class="label">Doorkijk naar de speelkamer</div>
+    </div>
+    <div class="gallery-item">
+      <img src="huisje/eettafel.jpg" onerror="huisjeFoto(this)" alt="De eettafel" loading="lazy">
+      <div class="label">De eettafel</div>
+    </div>
+    <div class="gallery-item">
+      <img src="huisje/keuken.jpg" onerror="huisjeFoto(this)" alt="De keuken" loading="lazy">
+      <div class="label">De keuken</div>
+    </div>
+    <div class="gallery-item">
+      <img src="huisje/biljart.jpg" onerror="huisjeFoto(this)" alt="Het biljart" loading="lazy">
+      <div class="label">Het biljart</div>
+    </div>
+    <div class="gallery-item">
+      <img src="huisje/biljart-2.jpg" onerror="huisjeFoto(this)" alt="De speelkamer" loading="lazy">
+      <div class="label">De speelkamer</div>
+    </div>
+    <div class="gallery-item">
+      <img src="huisje/badkamer.jpg" onerror="huisjeFoto(this)" alt="Badkamer" loading="lazy">
+      <div class="label">Badkamer</div>
+    </div>
+    <div class="gallery-item">
+      <img src="huisje/terras.jpg" onerror="huisjeFoto(this)" alt="Het terras" loading="lazy">
+      <div class="label">Het terras</div>
+    </div>
+    <div class="gallery-item">
+      <img src="huisje/petanque.jpg" onerror="huisjeFoto(this)" alt="Petanquebaan" loading="lazy">
+      <div class="label">Petanquebaan</div>
+    </div>
+    <div class="gallery-item">
+      <img src="huisje/uitzicht.jpg" onerror="huisjeFoto(this)" alt="Uitzicht &amp; vuurschaal" loading="lazy">
+      <div class="label">Uitzicht &amp; vuurschaal</div>
     </div>
   </div>
 </section>
@@ -981,7 +1027,7 @@
       <div class="info-row"><span class="k">Gerenoveerd</span><span class="v">2025</span></div>
       <div class="info-row"><span class="k">Aankomst</span><span class="v">Do 25 nov 2027</span></div>
       <div class="info-row"><span class="k">Vertrek</span><span class="v">Zo 28 nov 2027</span></div>
-      <div class="info-row"><span class="k">Status</span><span class="v lime">Zelfde huisje als '26</span></div>
+      <div class="info-row"><span class="k">Status</span><span class="v lime">Geboekt &amp; bevestigd</span></div>
     </div>
 
     <div class="info-quote">
