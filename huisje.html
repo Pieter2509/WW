@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Het Huisje / Weekendje Weg '26</title>
+<title>Het Huisje / Weekendje Weg '27</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -812,7 +812,7 @@
     <span class="coords">Ciney, BE / Ref. 107841-01</span>
   </div>
   <h1>Le Nid de <span class="accent">Barcenal</span>.</h1>
-  <p class="subtitle">Het hoofdkwartier voor editie acht. Een gerenoveerd vakantiehuis op het Waalse platteland, omringd door weiden en bos, met alles wat een groep van zes mannen vier dagen lang nodig kan hebben (en nog wat extra).</p>
+  <p class="subtitle">Het hoofdkwartier voor editie negen, net als vorig jaar. Een gerenoveerd vakantiehuis op het Waalse platteland, omringd door weiden en bos, met alles wat een groep van zes mannen vier dagen lang nodig kan hebben (en nog wat extra).</p>
 
   <div class="stats">
     <div class="stat">
@@ -837,7 +837,7 @@
 <section class="hero-image">
   <div class="hero-image-inner">
     <img src="huisje/voorkant.jpg" data-remote="https://fr.ardennes-etape.be/maisons-de-vacances-ardennes/Ciney/Maison-de-vacances-Sauna-Piscine-107841-01/Maison_FicheV2-Maisons-de-vacances-107841-01-Ciney-1606313-1L.jpg" onerror="huisjeFoto(this)" alt="Vooraanzicht van Le Nid de Barcenal" loading="lazy">
-    <div class="hero-image-tag">Geboekt / 12 november 2026</div>
+    <div class="hero-image-tag">Editie negen / 25 november 2027</div>
   </div>
 </section>
 
@@ -979,9 +979,9 @@
       <div class="info-row"><span class="k">Badkamers</span><span class="v">2</span></div>
       <div class="info-row"><span class="k">Parkeerplaatsen</span><span class="v">4 op privéparking</span></div>
       <div class="info-row"><span class="k">Gerenoveerd</span><span class="v">2025</span></div>
-      <div class="info-row"><span class="k">Aankomst</span><span class="v">Do 12 nov, vanaf 16:00</span></div>
-      <div class="info-row"><span class="k">Vertrek</span><span class="v">Zo 15 nov, voor 20:00</span></div>
-      <div class="info-row"><span class="k">Status</span><span class="v lime">Geboekt &amp; bevestigd</span></div>
+      <div class="info-row"><span class="k">Aankomst</span><span class="v">Do 25 nov 2027</span></div>
+      <div class="info-row"><span class="k">Vertrek</span><span class="v">Zo 28 nov 2027</span></div>
+      <div class="info-row"><span class="k">Status</span><span class="v lime">Zelfde huisje als '26</span></div>
     </div>
 
     <div class="info-quote">
@@ -1023,7 +1023,7 @@
 
 <footer>
   <div class="footer-title">Tot in <em>november</em>.</div>
-  <div>WKD-WG / EST. 2019 / V8.0</div>
+  <div>WKD-WG / EST. 2019 / V9.0</div>
 </footer>
 
 <div class="lightbox" id="lightbox">
@@ -1066,7 +1066,7 @@
     const LAT = 50.2969;
     const LON = 5.0989;
     // Aankomst/vertrek van dit weekend, voor het markeren van de juiste dagen
-    const TRIP_DATES = ['2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15'];
+    const TRIP_DATES = ['2027-11-25', '2027-11-26', '2027-11-27', '2027-11-28'];
 
     const WEATHER_ICON = (code) => {
       if (code === 0) return '☀️';
@@ -1139,7 +1139,7 @@
 
         box.innerHTML = currentHtml +
           `<div class="weather-days">${daysHtml}</div>` +
-          `<div class="weather-footnote">Groen omrand = weekend van 12–15 nov (indien binnen bereik)</div>`;
+          `<div class="weather-footnote">Groen omrand = weekend van 25–28 nov (indien binnen bereik)</div>`;
       })
       .catch(() => {
         box.innerHTML = '<div class="weather-error">Weerbericht kon niet worden geladen. Probeer het later opnieuw.</div>';
