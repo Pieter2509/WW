@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archief / Weekendje Weg '27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d100c;
+    --bg-elevated: #161a13;
+    --bg-lift: #1d2218;
+    --ink: #f0ebe0;
+    --ink-soft: #a8a294;
+    --ink-muted: #6a6557;
+    --flame: #ff5e1f;
+    --flame-deep: #d94715;
+    --lime: #c4f04a;
+    --moss: #4a8a6a;
+    --line: rgba(240, 235, 224, 0.08);
+    --line-strong: rgba(240, 235, 224, 0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Manrope', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+    opacity: 0.06;
+    z-index: 1;
+    mix-blend-mode: screen;
+  }
+
+  .display { font-family: 'Instrument Serif', serif; font-weight: 400; letter-spacing: -0.01em; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(16px);
+    background: rgba(13, 16, 12, 0.7);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-weight: 500;
+  }
+  .logo .dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--flame);
+    border-radius: 50%;
+    margin-right: 10px;
+    vertical-align: middle;
+    box-shadow: 0 0 12px var(--flame);
+    animation: pulse 2s infinite;
+  }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a:hover { color: var(--flame); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    padding: 140px 48px 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+  }
+
+  /* achtergrondvideo op het startscherm */
+  .hero-video {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero-video-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(90deg, rgba(13,16,12,0.85) 0%, rgba(13,16,12,0.68) 30%, rgba(13,16,12,0.3) 55%, rgba(13,16,12,0.15) 100%),
+      linear-gradient(180deg, rgba(13,16,12,0.45) 0%, rgba(13,16,12,0.05) 22%, rgba(13,16,12,0.05) 68%, rgba(13,16,12,0.4) 100%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-video { display: none; }
+    .hero-video-overlay { background: var(--bg); }
+  }
+
+  /* topografische lijnen */
+  .topo {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.35;
+  }
+  .topo svg { width: 100%; height: 100%; }
+
+  .hero > *:not(.topo):not(.hero-video):not(.hero-video-overlay) { position: relative; z-index: 2; }
+
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    color: var(--flame);
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    animation: fadeUp 1s 0.1s both;
+  }
+  .hero-eyebrow::before {
+    content: "";
+    width: 40px; height: 1px;
+    background: var(--flame);
+  }
+  .hero-eyebrow .coords {
+    margin-left: auto;
+    color: var(--ink-muted);
+    letter-spacing: 0.15em;
+  }
+
+  .hero-title {
+    font-size: clamp(3.5rem, 13vw, 11rem);
+    line-height: 0.88;
+    margin-bottom: 32px;
+    animation: fadeUp 1s 0.2s both;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+  }
+  .hero-title .stroke {
+    -webkit-text-stroke: 2px var(--ink);
+    color: transparent;
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-weight: 400;
+    text-transform: none;
+    -webkit-text-stroke-width: 1.5px;
+    letter-spacing: -0.02em;
+  }
+  .hero-title .flame {
+    color: var(--flame);
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: -0.02em;
+  }
+  .hero-title .ed {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.18em;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    vertical-align: top;
+    margin-top: 1.2em;
+    margin-left: 0.5em;
+    text-transform: uppercase;
+  }
+
+  .hero-meta {
+    max-width: 560px;
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    margin-bottom: 64px;
+    animation: fadeUp 1s 0.3s both;
+  }
+
+  /* COUNTDOWN */
+  .countdown-wrap {
+    border-top: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line-strong);
+    padding: 36px 0;
+    animation: fadeUp 1s 0.4s both;
+    position: relative;
+  }
+  .countdown-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    color: var(--ink-muted);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .countdown-label::after {
+    content: "T-MINUS";
+    margin-left: auto;
+    color: var(--lime);
+  }
+  .countdown {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    max-width: 780px;
+  }
+  .cd-unit {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+  }
+  .cd-unit + .cd-unit::before {
+    content: ":";
+    position: absolute;
+    left: -16px;
+    top: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: var(--ink-muted);
+    line-height: 1;
+  }
+  .cd-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(2.5rem, 7.5vw, 5.5rem);
+    font-weight: 500;
+    line-height: 1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+  .cd-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--ink-muted);
+  }
+  .countdown-target {
+    margin-top: 32px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+  .countdown-target .dot {
+    width: 8px; height: 8px;
+    background: var(--flame);
+    border-radius: 50%;
+    box-shadow: 0 0 16px var(--flame);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.3); }
+  }
+
+  /* SECTION */
+  section.block {
+    padding: 140px 48px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    margin-bottom: 72px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--flame);
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+  }
+  .section-title {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .section-sub {
+    margin-left: auto;
+    color: var(--ink-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+
+  /* JOURNEY TIMELINE */
+  .journey {
+    margin-bottom: 100px;
+    padding: 56px 0;
+    border-top: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .journey-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 70px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--ink-muted);
+    flex-wrap: wrap;
+  }
+  .journey-meta strong {
+    color: var(--lime);
+    font-weight: 500;
+    font-size: 0.85rem;
+  }
+  .journey-meta .live {
+    margin-left: auto;
+    color: var(--flame);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .journey-meta .live::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--flame);
+    box-shadow: 0 0 8px var(--flame);
+    animation: pulse 2s infinite;
+  }
+  .timeline {
+    position: relative;
+    padding: 70px 30px 50px;
+  }
+  .timeline-track {
+    position: absolute;
+    top: 76px;
+    left: 30px;
+    right: 30px;
+    height: 2px;
+    background: rgba(240, 235, 224, 0.08);
+  }
+  .timeline-progress {
+    position: absolute;
+    top: 76px;
+    left: 30px;
+    height: 2px;
+    background: linear-gradient(to right, var(--lime), var(--flame));
+    box-shadow: 0 0 12px rgba(196, 240, 74, 0.4);
+    transition: width 1s ease;
+    width: 0;
+    z-index: 1;
+  }
+  .stops {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    z-index: 2;
+  }
+  .stop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+  .stop-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--ink-muted);
+    transition: all 0.4s;
+  }
+  .stop.passed .stop-dot {
+    background: var(--lime);
+    border-color: var(--lime);
+    box-shadow: 0 0 8px rgba(196, 240, 74, 0.4);
+  }
+  .stop.active .stop-dot {
+    background: var(--flame);
+    border-color: var(--flame);
+    box-shadow: 0 0 0 4px rgba(255, 94, 31, 0.2), 0 0 20px rgba(255, 94, 31, 0.6);
+    animation: pulseActive 2s infinite;
+  }
+  @keyframes pulseActive {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(255, 94, 31, 0.2), 0 0 20px rgba(255, 94, 31, 0.6); }
+    50% { box-shadow: 0 0 0 9px rgba(255, 94, 31, 0.08), 0 0 32px rgba(255, 94, 31, 0.8); }
+  }
+  .stop-label {
+    position: absolute;
+    top: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.05em;
+    line-height: 1.3;
+    white-space: nowrap;
+    transition: color 0.3s;
+  }
+  .stop-label .day {
+    display: block;
+    font-size: 0.5rem;
+    letter-spacing: 0.18em;
+    margin-bottom: 2px;
+    opacity: 0.7;
+  }
+  .stop.passed .stop-label { color: var(--ink-soft); }
+  .stop.active .stop-label { color: var(--flame); font-weight: 600; }
+  /* eerste stop (Kaufland) iets onderscheiden */
+  .stop[data-i="0"] .stop-label .day { color: var(--lime); opacity: 1; }
+  .van-marker {
+    position: absolute;
+    top: 18px;
+    left: 37px;
+    width: 56px;
+    height: 34px;
+    transform: translateX(-50%);
+    transition: left 1s cubic-bezier(0.65, 0, 0.35, 1);
+    z-index: 5;
+    filter: drop-shadow(0 6px 14px rgba(255, 94, 31, 0.45));
+  }
+  .van-marker svg { width: 100%; height: 100%; display: block; }
+  .van-pin {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--flame);
+    color: var(--bg);
+    padding: 5px 11px;
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    white-space: nowrap;
+  }
+  .van-pin::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: calc(50% + var(--arrow-shift, 0px));
+    transform: translateX(-50%) rotate(45deg);
+    width: 7px;
+    height: 7px;
+    background: var(--flame);
+  }
+  .status-bar {
+    margin: 40px 30px 0;
+    padding: 18px 22px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .status-bar::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--flame);
+    box-shadow: 0 0 12px var(--flame);
+    animation: pulse 2s infinite;
+    flex-shrink: 0;
+  }
+  .status-bar strong {
+    color: var(--flame);
+    font-weight: 600;
+  }
+  .status-bar .sep { color: var(--ink-muted); margin: 0 4px; }
+
+  /* AGENDA */
+  .agenda {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .agenda-item {
+    display: grid;
+    grid-template-columns: 180px 140px 1fr 160px;
+    gap: 32px;
+    padding: 36px 0;
+    border-top: 1px solid var(--line);
+    align-items: start;
+    transition: background 0.3s, padding 0.3s, border-color 0.3s;
+    position: relative;
+  }
+  .agenda-item:last-child { border-bottom: 1px solid var(--line); }
+  .agenda-item.pre-week {
+    background: linear-gradient(90deg, rgba(196, 240, 74, 0.04) 0%, transparent 60%);
+    border-top: 1px solid rgba(196, 240, 74, 0.3);
+  }
+  .agenda-item.pre-week .ag-day span { color: var(--lime); }
+  .agenda-item.pre-week .ag-time { color: var(--lime); }
+  .agenda-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -1px;
+    width: 0;
+    height: 1px;
+    background: var(--flame);
+    transition: width 0.4s ease;
+  }
+  .agenda-item:hover::before { width: 100%; }
+  .agenda-item:hover {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .ag-day {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 1.3rem;
+    font-weight: 400;
+  }
+  .ag-day span {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-style: normal;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--ink-muted);
+    margin-top: 6px;
+    font-weight: 400;
+  }
+  .ag-time {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--lime);
+    font-size: 1rem;
+    font-weight: 500;
+    padding-top: 4px;
+    letter-spacing: 0.05em;
+  }
+  .ag-title {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 1.65rem;
+    font-weight: 400;
+    margin-bottom: 8px;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .ag-desc {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    max-width: 480px;
+  }
+  .ag-tag {
+    justify-self: end;
+    align-self: start;
+    padding: 6px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .ag-tag.eet { border-color: var(--flame); color: var(--flame); }
+  .ag-tag.activiteit { border-color: var(--lime); color: var(--lime); }
+  .ag-tag.chill { border-color: var(--moss); color: var(--moss); }
+
+  /* GALLERY */
+  .archief-intro { color: var(--ink-soft); max-width: 640px; margin: -40px 0 32px; line-height: 1.6; }
+  .archief-intro a { color: var(--flame); }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 48px;
+  }
+  .filter-btn {
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    color: var(--ink-soft);
+    padding: 10px 20px;
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .filter-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .filter-btn.active {
+    background: var(--flame);
+    color: var(--bg);
+    border-color: var(--flame);
+    box-shadow: 0 0 24px rgba(255, 94, 31, 0.4);
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .photo {
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: transform 0.4s, opacity 0.4s, box-shadow 0.4s;
+    border: 1px solid var(--line);
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+  .photo:hover {
+    border-color: var(--flame);
+    box-shadow: 0 0 32px rgba(255, 94, 31, 0.2);
+  }
+  .photo.tall, .photo.wide, .photo.large { }
+
+  .photo-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 20px;
+    transition: transform 0.6s ease;
+    overflow: hidden;
+  }
+
+  .photo-img,
+  .photo-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+    cursor: zoom-in;
+  }
+  .photo-video {
+    object-fit: cover;
+  }
+  .photo:hover .photo-inner { transform: scale(1.06); }
+
+  .photo-overlay { display: none; }
+  .photo-year {
+    font-size: 1.1rem;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .photo.hidden { display: none; }
+
+  /* placeholder kleuren per jaar, donker met flame accents */
+  .y2019 .photo-inner { background: linear-gradient(135deg, #2a3220 0%, #0d100c 100%); }
+  .y2020 .photo-inner { background: linear-gradient(135deg, #1d2820 0%, #0d100c 100%); }
+  .y2021 .photo-inner { background: linear-gradient(135deg, #3a2418 0%, #0d100c 100%); }
+  .y2022 .photo-inner { background: linear-gradient(135deg, #2a3826 0%, #0d100c 100%); }
+  .y2023 .photo-inner { background: linear-gradient(135deg, #3a2e1a 0%, #0d100c 100%); }
+  .y2024 .photo-inner { background: linear-gradient(135deg, #1f2a2e 0%, #0d100c 100%); }
+  .y2025 .photo-inner { background: linear-gradient(135deg, #3a1d12 0%, #0d100c 100%); }
+  .y2026 .photo-inner {
+    background:
+      radial-gradient(circle at 70% 30%, rgba(255, 94, 31, 0.4), transparent 60%),
+      linear-gradient(135deg, #2a1a0e 0%, #0d100c 100%);
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 80px 48px 32px;
+    border-top: 1px solid var(--line-strong);
+    color: var(--ink-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  footer .footer-title {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 1.5rem;
+    color: var(--ink);
+    text-transform: none;
+    letter-spacing: -0.01em;
+  }
+  footer .footer-title em { color: var(--flame); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { gap: 20px; }
+    .nav-links a { font-size: 0.7rem; }
+    .hero, section.block { padding-left: 24px; padding-right: 24px; }
+    section.block { padding-top: 80px; padding-bottom: 80px; }
+    .timeline { padding: 60px 20px 50px; overflow: visible; }
+    .stops { min-width: 820px; }
+    .timeline-track, .timeline-progress { left: 20px; }
+    .timeline-track { right: 20px; }
+    .van-marker { left: 27px; }
+    .van-pin { font-size: 0.58rem; padding: 4px 9px; }
+    .status-bar { margin: 30px 20px 0; font-size: 0.7rem; }
+    .hero-eyebrow .coords { display: none; }
+    .countdown { gap: 24px; }
+    .cd-unit + .cd-unit::before { left: -14px; }
+    .agenda-item { grid-template-columns: 1fr; gap: 8px; padding: 28px 0; }
+    .ag-tag { justify-self: start; }
+    .section-header { flex-wrap: wrap; }
+    .section-sub { margin-left: 0; width: 100%; }
+    .gallery { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .photo, .photo.tall, .photo.wide, .photo.large { aspect-ratio: 16 / 9; }
+  }
+  @media (max-width: 520px) {
+    .countdown { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+    .cd-unit + .cd-unit::before { display: none; }
+  }
+
+  /* ── Lightbox ─────────────────────────────────────────────────────────── */
+  #lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0,0,0,0.92);
+    align-items: center;
+    justify-content: center;
+    cursor: zoom-out;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox img, #lightbox video {
+    max-width: 95vw;
+    max-height: 92vh;
+    object-fit: contain;
+    border-radius: 4px;
+    box-shadow: 0 8px 60px rgba(0,0,0,0.8);
+  }
+  #lightbox-close {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    color: #fff;
+    font-size: 2rem;
+    cursor: pointer;
+    line-height: 1;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  #lightbox-close:hover { opacity: 1; }
+
+  /* HERO LOGO */
+  .hero-logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    margin-bottom: 40px;
+    animation: fadeUp 1s 0.05s both;
+    flex-wrap: wrap;
+  }
+  .hero-logo-img {
+    height: 90px;
+    width: auto;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+
+  /* ── HAMBURGER MENU (mobiel) ─────────────────────────────────────── */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    z-index: 110;
+  }
+  .hamburger span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: var(--ink);
+    border-radius: 2px;
+    transition: all 0.3s;
+    transform-origin: center;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .nav-drawer {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(13,16,12,0.97);
+    backdrop-filter: blur(20px);
+    z-index: 105;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+  }
+  .nav-drawer.open { display: flex; }
+  .nav-drawer a {
+    color: var(--ink);
+    text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    transition: color 0.2s;
+  }
+  .nav-drawer a:hover { color: var(--flame); }
+
+  @media (max-width: 700px) {
+    .hamburger { display: flex; }
+    .nav-links  { display: none; }
+    nav { padding: 14px 20px; }
+    .hero, section.block { padding-left: 20px; padding-right: 20px; }
+    section.block { padding-top: 70px; padding-bottom: 70px; }
+  }
+
+
+
+  /* Timeline scroll wrapper — keeps pin visible above */
+  .timeline-scroll {
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+    padding-top: 56px;   /* ruimte voor de pin boven de tijdlijn */
+    margin-top: -56px;   /* compenseer zodat layout niet verschuift */
+  }
+  .timeline-scroll .timeline {
+    min-width: 640px;
+    overflow: visible;
+  }
+
+
+  .fallen-link {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: rgba(240,235,224,0.1);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.4s;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .fallen-link:hover { color: rgba(255, 94, 31, 0.5); }
+
+  /* SOUNDTRACK */
+  .soundtrack-box {
+    background: var(--bg-elevated);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    padding: 24px;
+    max-width: 720px;
+  }
+  .soundtrack-box iframe {
+    display: block;
+    border-radius: 6px;
+  }
+  .soundtrack-link {
+    margin-top: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    border: 1px solid var(--line-strong);
+    padding: 12px 20px;
+    border-radius: 100px;
+    transition: background 0.25s, border-color 0.25s, color 0.25s;
+  }
+  .soundtrack-link:hover {
+    background: var(--flame);
+    color: var(--bg);
+    border-color: var(--flame);
+  }
+  .soundtrack-link svg { width: 14px; height: 14px; }
+  .soundtrack-link + .soundtrack-link { margin-left: 12px; }
+
+  @media (max-width: 700px) {
+    .soundtrack-box { padding: 16px; }
+  }
+
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><img src="weekendje-weg-logo.png" alt="Weekendje Weg Logo" style="height:36px;width:auto;vertical-align:middle;margin-right:10px;border-radius:4px;"> <span class="dot"></span>Weekendje / Weg</div>
+  <div class="nav-links">
+    <a href="index.html#agenda">Agenda</a>
+    <a href="archief.html" style="color:var(--flame)">Archief</a>
+    <a href="boodschappen.html">Boodschappen</a>
+    <a href="corvee.html">Corvee</a>
+    <a href="huisje.html">Huisje</a>
+    <a href="route.html">Route</a>
+    <a href="team.html">Team</a>
+    <a href="awards.html">Awards</a>
+    <a href="muziek.html">Muziek</a>
+    <a href="upload.html">Upload</a>
+    <a href="2027.html">2027</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Menu" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="nav-drawer" id="navDrawer">
+  <a href="index.html#agenda" onclick="sluitMenu()">Agenda</a>
+  <a href="archief.html" onclick="sluitMenu()" style="color:var(--flame)">Archief</a>
+  <a href="boodschappen.html" onclick="sluitMenu()">Boodschappen</a>
+  <a href="corvee.html"      onclick="sluitMenu()">Corvee</a>
+  <a href="huisje.html"      onclick="sluitMenu()">Huisje</a>
+  <a href="route.html"           onclick="sluitMenu()">Route</a>
+  <a href="team.html"        onclick="sluitMenu()">Team</a>
+  <a href="awards.html"      onclick="sluitMenu()">Awards</a>
+  <a href="muziek.html"           onclick="sluitMenu()">Muziek</a>
+  <a href="upload.html"      onclick="sluitMenu()">Upload</a>
+  <a href="2027.html"     onclick="sluitMenu()">2027</a>
+  <a href="contact.html"     onclick="sluitMenu()">Contact</a>
+</div>
+
+
+
+
+
+<section class="block" id="gallerij">
+  <div class="section-header">
+    <span class="section-num">// archief</span>
+    <h2 class="section-title">het archief</h2>
+    <span class="section-sub">acht jaar herinneringen</span>
+  </div>
+
+  <p class="archief-intro">Alle foto's en video's van alle edities. Filter per jaar, klik voor groot. Zelf iets toevoegen? <a href="upload.html">Upload je foto's</a>.</p>
+
+  <div class="filter-bar" id="filterBar">
+  <!-- GALLERY-FILTERS-START -->
+    <button class="filter-btn active" data-filter="all">Alles</button>
+    <button class="filter-btn" data-filter="2019">'19</button>
+    <button class="filter-btn" data-filter="2020">'20</button>
+    <button class="filter-btn" data-filter="2021">'21</button>
+    <button class="filter-btn" data-filter="2022">'22</button>
+    <button class="filter-btn" data-filter="2023">'23</button>
+    <button class="filter-btn" data-filter="2024">'24</button>
+    <button class="filter-btn" data-filter="2025">'25</button>
+    <button class="filter-btn" data-filter="2026">'26</button>
+  <!-- GALLERY-FILTERS-END -->
+  </div>
+
+  <div class="gallery" id="gallery">
+  <!-- GALLERY-ITEMS-START -->
+
+    <!-- 2020 -->
+    <div class="photo y2020 large" data-year="2020"><div class="photo-inner"><img class="photo-img" src="2020/WhatsApp Image 2026-05-27 at 10.11.08 (1).jpeg" alt="WhatsApp Image 2026 05 27 at 10.11.08 (1)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2020 / 01</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.11.08 (1)</div></div></div></div>
+    <div class="photo y2020" data-year="2020"><div class="photo-inner"><img class="photo-img" src="2020/WhatsApp Image 2026-05-27 at 10.11.08.jpeg" alt="WhatsApp Image 2026 05 27 at 10.11.08" loading="lazy"><div class="photo-overlay"><div class="photo-year">2020 / 02</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.11.08</div></div></div></div>
+
+
+    <!-- 2022 -->
+    <div class="photo y2022 large" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.07 (1).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.07 (1)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 01</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.07 (1)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.07.jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.07" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 02</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.07</div></div></div></div>
+    <div class="photo y2022 tall" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.08 (1).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.08 (1)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 03</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.08 (1)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.08 (2).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.08 (2)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 04</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.08 (2)</div></div></div></div>
+    <div class="photo y2022 wide" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.08 (3).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.08 (3)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 05</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.08 (3)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.08 (4).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.08 (4)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 06</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.08 (4)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.08 (5).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.08 (5)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 07</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.08 (5)</div></div></div></div>
+    <div class="photo y2022 wide" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.08 (6).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.08 (6)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 08</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.08 (6)</div></div></div></div>
+    <div class="photo y2022 tall" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.08 (7).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.08 (7)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 09</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.08 (7)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.08.jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.08" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 10</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.08</div></div></div></div>
+    <div class="photo y2022 large" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.09 (1).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.09 (1)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 11</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.09 (1)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.09 (2).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.09 (2)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 12</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.09 (2)</div></div></div></div>
+    <div class="photo y2022 tall" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.09 (3).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.09 (3)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 13</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.09 (3)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.09 (4).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.09 (4)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 14</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.09 (4)</div></div></div></div>
+    <div class="photo y2022 wide" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.09 (5).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.09 (5)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 15</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.09 (5)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.09 (6).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.09 (6)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 16</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.09 (6)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.09 (7).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.09 (7)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 17</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.09 (7)</div></div></div></div>
+    <div class="photo y2022 wide" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.09 (8).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.09 (8)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 18</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.09 (8)</div></div></div></div>
+    <div class="photo y2022 tall" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.09 (9).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.09 (9)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 19</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.09 (9)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.09.jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.09" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 20</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.09</div></div></div></div>
+    <div class="photo y2022 large" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.10 (1).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.10 (1)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 21</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.10 (1)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.10 (10).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.10 (10)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 22</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.10 (10)</div></div></div></div>
+    <div class="photo y2022 tall" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.10 (11).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.10 (11)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 23</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.10 (11)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.10 (2).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.10 (2)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 24</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.10 (2)</div></div></div></div>
+    <div class="photo y2022 wide" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.10 (3).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.10 (3)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 25</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.10 (3)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.10 (4).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.10 (4)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 26</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.10 (4)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.10 (5).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.10 (5)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 27</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.10 (5)</div></div></div></div>
+    <div class="photo y2022 wide" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.10 (6).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.10 (6)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 28</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.10 (6)</div></div></div></div>
+    <div class="photo y2022 tall" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.10 (7).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.10 (7)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 29</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.10 (7)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.10 (8).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.10 (8)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 30</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.10 (8)</div></div></div></div>
+    <div class="photo y2022 large" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.10 (9).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.10 (9)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 31</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.10 (9)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.10.jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.10" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 32</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.10</div></div></div></div>
+    <div class="photo y2022 tall" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.11 (1).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.11 (1)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 33</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.11 (1)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.11 (2).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.11 (2)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 34</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.11 (2)</div></div></div></div>
+    <div class="photo y2022 wide" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.11 (3).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.11 (3)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 35</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.11 (3)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.11 (4).jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.11 (4)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 36</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.11 (4)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-26 at 10.26.11.jpeg" alt="WhatsApp Image 2026 05 26 at 10.26.11" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 37</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.26.11</div></div></div></div>
+    <div class="photo y2022 wide" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-27 at 10.09.57.jpeg" alt="WhatsApp Image 2026 05 27 at 10.09.57" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 38</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.09.57</div></div></div></div>
+    <div class="photo y2022 tall" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-27 at 10.09.58 (1).jpeg" alt="WhatsApp Image 2026 05 27 at 10.09.58 (1)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 39</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.09.58 (1)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-27 at 10.09.58 (2).jpeg" alt="WhatsApp Image 2026 05 27 at 10.09.58 (2)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 40</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.09.58 (2)</div></div></div></div>
+    <div class="photo y2022 large" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-27 at 10.09.58 (3).jpeg" alt="WhatsApp Image 2026 05 27 at 10.09.58 (3)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 41</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.09.58 (3)</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-27 at 10.09.58 (4).jpeg" alt="WhatsApp Image 2026 05 27 at 10.09.58 (4)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 42</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.09.58 (4)</div></div></div></div>
+    <div class="photo y2022 tall" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-27 at 10.09.58.jpeg" alt="WhatsApp Image 2026 05 27 at 10.09.58" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 43</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.09.58</div></div></div></div>
+    <div class="photo y2022" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-27 at 10.13.45.jpeg" alt="WhatsApp Image 2026 05 27 at 10.13.45" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 44</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.13.45</div></div></div></div>
+    <div class="photo y2022 wide" data-year="2022"><div class="photo-inner"><img class="photo-img" src="2022/WhatsApp Image 2026-05-27 at 10.14.43.jpeg" alt="WhatsApp Image 2026 05 27 at 10.14.43" loading="lazy"><div class="photo-overlay"><div class="photo-year">2022 / 45</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.14.43</div></div></div></div>
+
+
+    <!-- 2023 -->
+    <div class="photo y2023 large" data-year="2023"><div class="photo-inner"><img class="photo-img" src="2023/WhatsApp Image 2026-05-26 at 10.25.04 (1).jpeg" alt="WhatsApp Image 2026 05 26 at 10.25.04 (1)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2023 / 01</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.25.04 (1)</div></div></div></div>
+    <div class="photo y2023" data-year="2023"><div class="photo-inner"><img class="photo-img" src="2023/WhatsApp Image 2026-05-26 at 10.25.04 (2).jpeg" alt="WhatsApp Image 2026 05 26 at 10.25.04 (2)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2023 / 02</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.25.04 (2)</div></div></div></div>
+    <div class="photo y2023 tall" data-year="2023"><div class="photo-inner"><img class="photo-img" src="2023/WhatsApp Image 2026-05-26 at 10.25.04 (3).jpeg" alt="WhatsApp Image 2026 05 26 at 10.25.04 (3)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2023 / 03</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.25.04 (3)</div></div></div></div>
+    <div class="photo y2023" data-year="2023"><div class="photo-inner"><img class="photo-img" src="2023/WhatsApp Image 2026-05-26 at 10.25.04 (4).jpeg" alt="WhatsApp Image 2026 05 26 at 10.25.04 (4)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2023 / 04</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.25.04 (4)</div></div></div></div>
+    <div class="photo y2023 wide" data-year="2023"><div class="photo-inner"><img class="photo-img" src="2023/WhatsApp Image 2026-05-26 at 10.25.04.jpeg" alt="WhatsApp Image 2026 05 26 at 10.25.04" loading="lazy"><div class="photo-overlay"><div class="photo-year">2023 / 05</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.25.04</div></div></div></div>
+    <div class="photo y2023" data-year="2023"><div class="photo-inner"><img class="photo-img" src="2023/WhatsApp Image 2026-05-26 at 10.25.05.jpeg" alt="WhatsApp Image 2026 05 26 at 10.25.05" loading="lazy"><div class="photo-overlay"><div class="photo-year">2023 / 06</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.25.05</div></div></div></div>
+    <div class="photo y2023" data-year="2023"><div class="photo-inner"><img class="photo-img" src="2023/WhatsApp Image 2026-05-27 at 11.59.00.jpeg" alt="WhatsApp Image 2026 05 27 at 11.59.00" loading="lazy"><div class="photo-overlay"><div class="photo-year">2023 / 07</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 11.59.00</div></div></div></div>
+    <div class="photo y2023 wide has-video" data-year="2023"><div class="photo-inner"><video class="photo-video" src="2023/WhatsApp Video 2026-05-26 at 10.25.06.mp4" muted playsinline preload="metadata"></video><div class="photo-overlay"><div class="photo-year">2023 / 08</div><div class="photo-caption">WhatsApp Video 2026 05 26 at 10.25.06</div></div></div><div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div></div>
+    <div class="photo y2023 tall has-video" data-year="2023"><div class="photo-inner"><video class="photo-video" src="2023/WhatsApp Video 2026-05-27 at 11.58.59.mp4" muted playsinline preload="metadata"></video><div class="photo-overlay"><div class="photo-year">2023 / 09</div><div class="photo-caption">WhatsApp Video 2026 05 27 at 11.58.59</div></div></div><div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div></div>
+
+
+    <!-- 2024 -->
+    <div class="photo y2024 large" data-year="2024"><div class="photo-inner"><img class="photo-img" src="2024/IMG20241011084119.jpg" alt="IMG20241011084119" loading="lazy"><div class="photo-overlay"><div class="photo-year">2024 / 01</div><div class="photo-caption">IMG20241011084119</div></div></div></div>
+    <div class="photo y2024" data-year="2024"><div class="photo-inner"><img class="photo-img" src="2024/WhatsApp Image 2026-05-26 at 10.24.20 (1).jpeg" alt="WhatsApp Image 2026 05 26 at 10.24.20 (1)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2024 / 02</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.24.20 (1)</div></div></div></div>
+    <div class="photo y2024 tall" data-year="2024"><div class="photo-inner"><img class="photo-img" src="2024/WhatsApp Image 2026-05-26 at 10.24.20.jpeg" alt="WhatsApp Image 2026 05 26 at 10.24.20" loading="lazy"><div class="photo-overlay"><div class="photo-year">2024 / 03</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.24.20</div></div></div></div>
+    <div class="photo y2024" data-year="2024"><div class="photo-inner"><img class="photo-img" src="2024/WhatsApp Image 2026-05-26 at 10.24.21.jpeg" alt="WhatsApp Image 2026 05 26 at 10.24.21" loading="lazy"><div class="photo-overlay"><div class="photo-year">2024 / 04</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.24.21</div></div></div></div>
+    <div class="photo y2024 wide has-video" data-year="2024"><div class="photo-inner"><video class="photo-video" src="2024/WhatsApp Video 2026-05-26 at 10.24.21.mp4" muted playsinline preload="metadata"></video><div class="photo-overlay"><div class="photo-year">2024 / 05</div><div class="photo-caption">WhatsApp Video 2026 05 26 at 10.24.21</div></div></div><div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div></div>
+    <div class="photo y2024 has-video" data-year="2024"><div class="photo-inner"><video class="photo-video" src="2024/WhatsApp Video 2026-05-26 at 10.24.23.mp4" muted playsinline preload="metadata"></video><div class="photo-overlay"><div class="photo-year">2024 / 06</div><div class="photo-caption">WhatsApp Video 2026 05 26 at 10.24.23</div></div></div><div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div></div>
+    <div class="photo y2024 has-video" data-year="2024"><div class="photo-inner"><video class="photo-video" src="2024/WhatsApp Video 2026-05-26 at 10.24.25.mp4" muted playsinline preload="metadata"></video><div class="photo-overlay"><div class="photo-year">2024 / 07</div><div class="photo-caption">WhatsApp Video 2026 05 26 at 10.24.25</div></div></div><div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div></div>
+    <div class="photo y2024 wide has-video" data-year="2024"><div class="photo-inner"><video class="photo-video" src="2024/WhatsApp Video 2026-05-26 at 10.24.27.mp4" muted playsinline preload="metadata"></video><div class="photo-overlay"><div class="photo-year">2024 / 08</div><div class="photo-caption">WhatsApp Video 2026 05 26 at 10.24.27</div></div></div><div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div></div>
+
+
+    <!-- 2025 -->
+    <div class="photo y2025 large has-video" data-year="2025"><div class="photo-inner"><video class="photo-video" src="2025/A6077CEC-8F7A-45D7-B6BC-CC1F60422F19.mp4" muted playsinline preload="metadata"></video><div class="photo-overlay"><div class="photo-year">2025 / 01</div><div class="photo-caption">A6077CEC 8F7A 45D7 B6BC CC1F60422F19</div></div></div><div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div></div>
+    <div class="photo y2025" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/B3806954-E563-40C0-A174-F496F273EEAE.jpg" alt="B3806954 E563 40C0 A174 F496F273EEAE" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 02</div><div class="photo-caption">B3806954 E563 40C0 A174 F496F273EEAE</div></div></div></div>
+    <div class="photo y2025 tall" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/IMG_1176.jpg" alt="IMG 1176" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 03</div><div class="photo-caption">IMG 1176</div></div></div></div>
+    <div class="photo y2025 has-video" data-year="2025"><div class="photo-inner"><video class="photo-video" src="2025/IMG_1176.mov" muted playsinline preload="metadata"></video><div class="photo-overlay"><div class="photo-year">2025 / 04</div><div class="photo-caption">IMG 1176</div></div></div><div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div></div>
+    <div class="photo y2025 wide" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.24.2.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.24.2" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 05</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.24.2</div></div></div></div>
+    <div class="photo y2025" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.24.3.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.24.3" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 06</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.24.3</div></div></div></div>
+    <div class="photo y2025" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.24.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.24" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 07</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.24</div></div></div></div>
+    <div class="photo y2025 wide" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.27.2.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.27.2" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 08</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.27.2</div></div></div></div>
+    <div class="photo y2025 tall" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.27.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.27" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 09</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.27</div></div></div></div>
+    <div class="photo y2025" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.33.2.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.33.2" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 10</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.33.2</div></div></div></div>
+    <div class="photo y2025 large" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.33.23.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.33.23" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 11</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.33.23</div></div></div></div>
+    <div class="photo y2025" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.33.4.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.33.4" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 12</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.33.4</div></div></div></div>
+    <div class="photo y2025 tall" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.33.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.33" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 13</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.33</div></div></div></div>
+    <div class="photo y2025" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.34.2.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.34.2" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 14</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.34.2</div></div></div></div>
+    <div class="photo y2025 wide" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.34.25.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.34.25" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 15</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.34.25</div></div></div></div>
+    <div class="photo y2025" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.34.6.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.34.6" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 16</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.34.6</div></div></div></div>
+    <div class="photo y2025" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.34.65.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.34.65" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 17</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.34.65</div></div></div></div>
+    <div class="photo y2025 wide" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.34.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.34" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 18</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.34</div></div></div></div>
+    <div class="photo y2025 tall" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.35.8.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.35.8" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 19</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.35.8</div></div></div></div>
+    <div class="photo y2025" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.35.9.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.35.9" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 20</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.35.9</div></div></div></div>
+    <div class="photo y2025 large" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.351.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.351" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 21</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.351</div></div></div></div>
+    <div class="photo y2025" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-26 at 10.23.38.5.jpeg" alt="WhatsApp Image 2026 05 26 at 10.23.38.5" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 22</div><div class="photo-caption">WhatsApp Image 2026 05 26 at 10.23.38.5</div></div></div></div>
+    <div class="photo y2025 tall" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-27 at 10.06.58 (1).jpeg" alt="WhatsApp Image 2026 05 27 at 10.06.58 (1)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 23</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.06.58 (1)</div></div></div></div>
+    <div class="photo y2025" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-27 at 10.06.58 (2).jpeg" alt="WhatsApp Image 2026 05 27 at 10.06.58 (2)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 24</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.06.58 (2)</div></div></div></div>
+    <div class="photo y2025 wide" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-27 at 10.06.58 (3).jpeg" alt="WhatsApp Image 2026 05 27 at 10.06.58 (3)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 25</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.06.58 (3)</div></div></div></div>
+    <div class="photo y2025" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-27 at 10.06.58 (4).jpeg" alt="WhatsApp Image 2026 05 27 at 10.06.58 (4)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 26</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.06.58 (4)</div></div></div></div>
+    <div class="photo y2025" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-27 at 10.06.58.jpeg" alt="WhatsApp Image 2026 05 27 at 10.06.58" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 27</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.06.58</div></div></div></div>
+    <div class="photo y2025 wide" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-27 at 10.06.59 (1).jpeg" alt="WhatsApp Image 2026 05 27 at 10.06.59 (1)" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 28</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.06.59 (1)</div></div></div></div>
+    <div class="photo y2025 tall" data-year="2025"><div class="photo-inner"><img class="photo-img" src="2025/WhatsApp Image 2026-05-27 at 10.06.59.jpeg" alt="WhatsApp Image 2026 05 27 at 10.06.59" loading="lazy"><div class="photo-overlay"><div class="photo-year">2025 / 29</div><div class="photo-caption">WhatsApp Image 2026 05 27 at 10.06.59</div></div></div></div>
+    <div class="photo y2025 has-video" data-year="2025"><div class="photo-inner"><video class="photo-video" src="2025/WhatsApp Video 2026-05-26 at 10.23.25.mp4" muted playsinline preload="metadata"></video><div class="photo-overlay"><div class="photo-year">2025 / 30</div><div class="photo-caption">WhatsApp Video 2026 05 26 at 10.23.25</div></div></div><div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div></div>
+    <div class="photo y2025 large has-video" data-year="2025"><div class="photo-inner"><video class="photo-video" src="2025/WhatsApp Video 2026-05-26 at 10.23.26.2.mp4" muted playsinline preload="metadata"></video><div class="photo-overlay"><div class="photo-year">2025 / 31</div><div class="photo-caption">WhatsApp Video 2026 05 26 at 10.23.26.2</div></div></div><div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div></div>
+    <div class="photo y2025 has-video" data-year="2025"><div class="photo-inner"><video class="photo-video" src="2025/WhatsApp Video 2026-05-26 at 10.23.30.mp4" muted playsinline preload="metadata"></video><div class="photo-overlay"><div class="photo-year">2025 / 32</div><div class="photo-caption">WhatsApp Video 2026 05 26 at 10.23.30</div></div></div><div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div></div>
+    <div class="photo y2025 tall has-video" data-year="2025"><div class="photo-inner"><video class="photo-video" src="2025/WhatsApp Video 2026-05-26 at 10.23.32.2.mp4" muted playsinline preload="metadata"></video><div class="photo-overlay"><div class="photo-year">2025 / 33</div><div class="photo-caption">WhatsApp Video 2026 05 26 at 10.23.32.2</div></div></div><div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div></div>
+    <div class="photo y2025 has-video" data-year="2025"><div class="photo-inner"><video class="photo-video" src="2025/WhatsApp Video 2026-05-26 at 10.23.36.mp4" muted playsinline preload="metadata"></video><div class="photo-overlay"><div class="photo-year">2025 / 34</div><div class="photo-caption">WhatsApp Video 2026 05 26 at 10.23.36</div></div></div><div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div></div>
+    <div class="photo y2025 wide has-video" data-year="2025"><div class="photo-inner"><video class="photo-video" src="2025/WhatsApp Video 2026-05-26 at 10.23.37.2.mp4" muted playsinline preload="metadata"></video><div class="photo-overlay"><div class="photo-year">2025 / 35</div><div class="photo-caption">WhatsApp Video 2026 05 26 at 10.23.37.2</div></div></div><div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div></div>
+
+
+    <!-- 2026 -->
+    <div class="photo y2026 large" data-year="2026"><div class="photo-inner"><img class="photo-img" src="2026/9a379450-810a-40ef-af3f-46936625fdfa.jpeg" alt="a379450 810a 40ef af3f 46936625fdfa" loading="lazy"><div class="photo-overlay"><div class="photo-year">2026 / 01</div><div class="photo-caption">a379450 810a 40ef af3f 46936625fdfa</div></div></div></div>
+
+  <!-- GALLERY-ITEMS-END -->
+  </div>
+</section>
+
+
+
+<footer>
+  <div class="footer-title">Tot in <em>november</em>.</div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+    <div>WKD-WG / EST. 2019 / V9.0</div>
+    <a href="fallen.html" target="_blank" class="fallen-link">&#8224; The Fallen Soldier</a>
+  </div>
+</footer>
+
+<script>
+  const filterBar = document.getElementById('filterBar');
+
+  filterBar.addEventListener('click', (e) => {
+    if (!e.target.matches('.filter-btn')) return;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    const filter = e.target.dataset.filter;
+    document.querySelectorAll('#gallery .photo').forEach(p => {
+      if (filter === 'all' || p.dataset.year === filter) {
+        p.classList.remove('hidden');
+      } else {
+        p.classList.add('hidden');
+      }
+    });
+  });
+
+</script>
+
+
+<!-- Lightbox -->
+<div id="lightbox">
+  <span id="lightbox-close">&#x2715;</span>
+  <img id="lightbox-img" src="" alt="" style="display:none">
+  <video id="lightbox-vid" src="" controls style="display:none"></video>
+</div>
+<script>
+(function(){
+  const lb    = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightbox-img');
+  const lbVid = document.getElementById('lightbox-vid');
+
+  function openLightbox(src, isVideo) {
+    if (isVideo) {
+      lbImg.style.display = 'none';
+      lbVid.style.display = '';
+      lbVid.src = src;
+      lbVid.play();
+    } else {
+      lbVid.style.display = 'none';
+      lbVid.pause();
+      lbVid.src = '';
+      lbImg.style.display = '';
+      lbImg.src = src;
+    }
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lb.classList.remove('open');
+    lbVid.pause();
+    lbVid.src = '';
+    lbImg.src = '';
+    document.body.style.overflow = '';
+  }
+
+  // Click on images
+  document.addEventListener('click', function(e) {
+    const img = e.target.closest('.photo-img');
+    const vid = e.target.closest('.photo-video');
+    if (img) { e.stopPropagation(); openLightbox(img.src, false); }
+    if (vid) { e.stopPropagation(); openLightbox(vid.src, true); }
+  });
+
+  lb.addEventListener('click', closeLightbox);
+  document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeLightbox(); });
+})();
+</script>
+
+<!-- Community uploads: vult de galerij aan met foto's/video's die via upload.html zijn toegevoegd -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getStorage, ref, listAll, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+  import { firebaseConfig } from "./firebase-config.js";
+
+  const IMG_EXTS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+  const VID_EXTS = ['.mp4', '.mov', '.webm', '.m4v'];
+
+  function extOf(name) {
+    const i = name.lastIndexOf('.');
+    return i >= 0 ? name.slice(i).toLowerCase() : '';
+  }
+
+  async function loadCommunityUploads() {
+    try {
+      const app = initializeApp(firebaseConfig);
+      const storage = getStorage(app);
+      const gallery = document.getElementById('gallery');
+      const filterBar = document.getElementById('filterBar');
+      if (!gallery || !filterBar) return;
+
+      const existingFilters = new Set(
+        Array.from(filterBar.querySelectorAll('.filter-btn')).map(b => b.dataset.filter)
+      );
+      const activeFilter = filterBar.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+
+      const rootList = await listAll(ref(storage));
+
+      for (const yearPrefix of rootList.prefixes) {
+        const year = yearPrefix.name;
+        if (!/^20\d{2}$/.test(year)) continue;
+
+        const yearList = await listAll(yearPrefix);
+        if (yearList.items.length === 0) continue;
+
+        if (!existingFilters.has(year)) {
+          const btn = document.createElement('button');
+          btn.className = 'filter-btn';
+          btn.dataset.filter = year;
+          btn.textContent = `'${year.slice(2)}`;
+          filterBar.appendChild(btn);
+          existingFilters.add(year);
+        }
+
+        let idx = document.querySelectorAll(`#gallery .photo.y${year}`).length;
+
+        for (const itemRef of yearList.items) {
+          const ext = extOf(itemRef.name);
+          const isVideo = VID_EXTS.includes(ext);
+          const isImage = IMG_EXTS.includes(ext);
+          if (!isVideo && !isImage) continue;
+
+          let url;
+          try { url = await getDownloadURL(itemRef); } catch { continue; }
+
+          idx++;
+          const label = `${year} / ${String(idx).padStart(2, '0')}`;
+          const caption = itemRef.name.replace(/\.[^.]+$/, '').replace(/^\d+-[a-z0-9-]+-/, '').replace(/[-_]/g, ' ') || 'Weekendje Weg';
+
+          const div = document.createElement('div');
+          div.className = `photo y${year}${isVideo ? ' has-video' : ''}`;
+          div.dataset.year = year;
+          if (year !== activeFilter && activeFilter !== 'all') div.classList.add('hidden');
+
+          if (isVideo) {
+            div.innerHTML =
+              `<div class="photo-inner"><video class="photo-video" src="${url}" muted playsinline preload="metadata"></video>` +
+              `<div class="photo-overlay"><div class="photo-year">${label}</div><div class="photo-caption">${caption}</div></div></div>` +
+              `<div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div>`;
+          } else {
+            div.innerHTML =
+              `<div class="photo-inner"><img class="photo-img" src="${url}" alt="${caption}" loading="lazy">` +
+              `<div class="photo-overlay"><div class="photo-year">${label}</div><div class="photo-caption">${caption}</div></div></div>`;
+          }
+          gallery.appendChild(div);
+        }
+      }
+    } catch (err) {
+      console.error('Community uploads laden mislukt:', err);
+    }
+  }
+
+  loadCommunityUploads();
+</script>
+
+
+<script>
+  function toggleMenu() {
+    const btn    = document.getElementById('hamburger');
+    const drawer = document.getElementById('navDrawer');
+    btn.classList.toggle('open');
+    drawer.classList.toggle('open');
+    document.body.style.overflow = drawer.classList.contains('open') ? 'hidden' : '';
+  }
+  function sluitMenu() {
+    document.getElementById('hamburger').classList.remove('open');
+    document.getElementById('navDrawer').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+</script>
+
+</body>
+</html>

@@ -3,7 +3,8 @@
  *
  * Scant alle mappen met een jaarnaam (2019, 2020, … 2099) in de root van de repo.
  * Voor elk jaar leest het alle afbeeldingsbestanden (.jpg, .jpeg, .png, .webp, .gif).
- * Vervolgens vervangt het de galerij-sectie én de filterknoppen in index.html.
+ * Vervolgens vervangt het de galerij-sectie én de filterknoppen in archief.html,
+ * en de lijst met foto's voor de carousel op de homepagina (index.html).
  *
  * Gebruik:
  *   node generate-gallery.js
@@ -15,7 +16,8 @@ const path = require('path');
 // ─── Configuratie ────────────────────────────────────────────────────────────
 
 const ROOT       = __dirname;
-const INDEX_PATH = path.join(ROOT, 'index.html');
+const ARCHIEF_PATH = path.join(ROOT, 'archief.html');
+const INDEX_PATH   = path.join(ROOT, 'index.html');
 const IMG_EXTS   = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
 const VID_EXTS   = new Set(['.mp4', '.mov', '.webm', '.m4v']);
 
@@ -137,11 +139,11 @@ const years = getYearDirs();
 console.log(`📁 Gevonden jaarmappen: ${years.join(', ') || '(geen)'}`);
 
 if (years.length === 0) {
-  console.log('⚠️  Geen jaarmappen gevonden, index.html niet gewijzigd.');
+  console.log('⚠️  Geen jaarmappen gevonden, archief.html en index.html niet gewijzigd.');
   process.exit(0);
 }
 
-let html = fs.readFileSync(INDEX_PATH, 'utf8');
+let html = fs.readFileSync(ARCHIEF_PATH, 'utf8');
 
 // 1. Vervang filterknoppen
 const filterStart = '<!-- GALLERY-FILTERS-START -->';
@@ -189,8 +191,28 @@ if (html.includes(cssStart)) {
   );
 }
 
-fs.writeFileSync(INDEX_PATH, html, 'utf8');
-console.log(`✅ index.html bijgewerkt met ${years.length} jaar/jaren en de bijbehorende foto's.`);
+fs.writeFileSync(ARCHIEF_PATH, html, 'utf8');
+console.log(`✅ archief.html bijgewerkt met ${years.length} jaar/jaren en de bijbehorende foto's.`);
+
+// 4. Carousel op de homepagina: alleen foto's (geen video's)
+const carouselStart = '<!-- CAROUSEL-ITEMS-START -->';
+const carouselEnd   = '<!-- CAROUSEL-ITEMS-END -->';
+let indexHtml = fs.readFileSync(INDEX_PATH, 'utf8');
+if (indexHtml.includes(carouselStart)) {
+  const photos = [];
+  for (const year of years) {
+    for (const file of getImages(path.join(ROOT, year))) {
+      if (IMG_EXTS.has(path.extname(file).toLowerCase())) photos.push({ src: `${year}/${file}`, year });
+    }
+  }
+  const json = JSON.stringify(photos, null, 0).replace(/</g, '\\u003c');
+  indexHtml = indexHtml.replace(
+    new RegExp(`${carouselStart}[\\s\\S]*?${carouselEnd}`),
+    () => `${carouselStart}\n  <script type="application/json" id="carouselData">\n${json}\n  </script>\n  ${carouselEnd}`
+  );
+  fs.writeFileSync(INDEX_PATH, indexHtml, 'utf8');
+  console.log(`✅ index.html: carousel bijgewerkt met ${photos.length} foto's.`);
+}
 
 // Log samenvatting
 for (const year of years) {
