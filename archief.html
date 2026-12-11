@@ -1160,18 +1160,23 @@
 <script>
   const filterBar = document.getElementById('filterBar');
 
-  filterBar.addEventListener('click', (e) => {
-    if (!e.target.matches('.filter-btn')) return;
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    e.target.classList.add('active');
-    const filter = e.target.dataset.filter;
+  // Toont alleen de foto's van het gekozen jaar. Wordt ook aangeroepen
+  // als er later nog geüploade foto's binnenkomen, zodat het filter klopt.
+  function applyFilter() {
+    const active = filterBar.querySelector('.filter-btn.active');
+    const filter = active ? active.dataset.filter : 'all';
     document.querySelectorAll('#gallery .photo').forEach(p => {
-      if (filter === 'all' || p.dataset.year === filter) {
-        p.classList.remove('hidden');
-      } else {
-        p.classList.add('hidden');
-      }
+      p.classList.toggle('hidden', !(filter === 'all' || p.dataset.year === filter));
     });
+  }
+  window.wwApplyFilter = applyFilter;
+
+  filterBar.addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    filterBar.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilter();
   });
 
 </script>
@@ -1253,7 +1258,6 @@
       const existingFilters = new Set(
         Array.from(filterBar.querySelectorAll('.filter-btn')).map(b => b.dataset.filter)
       );
-      const activeFilter = filterBar.querySelector('.filter-btn.active')?.dataset.filter || 'all';
 
       const rootList = await listAll(ref(storage));
 
@@ -1291,7 +1295,6 @@
           const div = document.createElement('div');
           div.className = `photo y${year}${isVideo ? ' has-video' : ''}`;
           div.dataset.year = year;
-          if (year !== activeFilter && activeFilter !== 'all') div.classList.add('hidden');
 
           if (isVideo) {
             div.innerHTML =
@@ -1304,6 +1307,7 @@
               `<div class="photo-overlay"><div class="photo-year">${label}</div><div class="photo-caption">${caption}</div></div></div>`;
           }
           gallery.appendChild(div);
+          if (window.wwApplyFilter) window.wwApplyFilter();
         }
       }
     } catch (err) {
