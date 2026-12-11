@@ -1242,80 +1242,85 @@
   const IMG_EXTS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
   const VID_EXTS = ['.mp4', '.mov', '.webm', '.m4v'];
 
+  // Haalt alle geüploade bestanden op. Alles tegelijk (parallel) in plaats van
+  // één voor één, en de vorige lijst wordt in de browser bewaard zodat de foto's
+  // bij een volgend bezoek meteen zichtbaar zijn.
+  const CACHE_KEY = 'ww_uploads_v1';
+  function readCache() {
+    try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '[]'); } catch { return []; }
+  }
+  function writeCache(list) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(list)); } catch {}
+  }
+  async function fetchUploads() {
+    const storage = getStorage(initializeApp(firebaseConfig));
+    const rootList = await listAll(ref(storage));
+    const years = rootList.prefixes.filter(p => /^20\d{2}$/.test(p.name));
+    const lists = await Promise.all(years.map(p => listAll(p).catch(() => ({ items: [] }))));
+    const refs = [];
+    lists.forEach((l, i) => l.items.forEach(item => refs.push({ year: years[i].name, item })));
+    const out = await Promise.all(refs.map(({ year, item }) =>
+      getDownloadURL(item).then(url => ({ year, name: item.name, url })).catch(() => null)
+    ));
+    const list = out.filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+    writeCache(list);
+    return list;
+  }
+
   function extOf(name) {
     const i = name.lastIndexOf('.');
     return i >= 0 ? name.slice(i).toLowerCase() : '';
   }
 
-  async function loadCommunityUploads() {
-    try {
-      const app = initializeApp(firebaseConfig);
-      const storage = getStorage(app);
-      const gallery = document.getElementById('gallery');
-      const filterBar = document.getElementById('filterBar');
-      if (!gallery || !filterBar) return;
+  const gallery = document.getElementById('gallery');
+  const filterBar = document.getElementById('filterBar');
+  const shown = new Set();
 
-      const existingFilters = new Set(
-        Array.from(filterBar.querySelectorAll('.filter-btn')).map(b => b.dataset.filter)
-      );
+  function addItems(list) {
+    if (!gallery || !filterBar) return;
+    const existingFilters = new Set(Array.from(filterBar.querySelectorAll('.filter-btn')).map(b => b.dataset.filter));
+    for (const { year, name, url } of list) {
+      if (shown.has(year + '/' + name)) continue;
+      const ext = extOf(name);
+      const isVideo = VID_EXTS.includes(ext);
+      if (!isVideo && !IMG_EXTS.includes(ext)) continue;
+      shown.add(year + '/' + name);
 
-      const rootList = await listAll(ref(storage));
-
-      for (const yearPrefix of rootList.prefixes) {
-        const year = yearPrefix.name;
-        if (!/^20\d{2}$/.test(year)) continue;
-
-        const yearList = await listAll(yearPrefix);
-        if (yearList.items.length === 0) continue;
-
-        if (!existingFilters.has(year)) {
-          const btn = document.createElement('button');
-          btn.className = 'filter-btn';
-          btn.dataset.filter = year;
-          btn.textContent = `'${year.slice(2)}`;
-          filterBar.appendChild(btn);
-          existingFilters.add(year);
-        }
-
-        let idx = document.querySelectorAll(`#gallery .photo.y${year}`).length;
-
-        for (const itemRef of yearList.items) {
-          const ext = extOf(itemRef.name);
-          const isVideo = VID_EXTS.includes(ext);
-          const isImage = IMG_EXTS.includes(ext);
-          if (!isVideo && !isImage) continue;
-
-          let url;
-          try { url = await getDownloadURL(itemRef); } catch { continue; }
-
-          idx++;
-          const label = `${year} / ${String(idx).padStart(2, '0')}`;
-          const caption = itemRef.name.replace(/\.[^.]+$/, '').replace(/^\d+-[a-z0-9-]+-/, '').replace(/[-_]/g, ' ') || 'Weekendje Weg';
-
-          const div = document.createElement('div');
-          div.className = `photo y${year}${isVideo ? ' has-video' : ''}`;
-          div.dataset.year = year;
-
-          if (isVideo) {
-            div.innerHTML =
-              `<div class="photo-inner"><video class="photo-video" src="${url}" muted playsinline preload="metadata"></video>` +
-              `<div class="photo-overlay"><div class="photo-year">${label}</div><div class="photo-caption">${caption}</div></div></div>` +
-              `<div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div>`;
-          } else {
-            div.innerHTML =
-              `<div class="photo-inner"><img class="photo-img" src="${url}" alt="${caption}" loading="lazy">` +
-              `<div class="photo-overlay"><div class="photo-year">${label}</div><div class="photo-caption">${caption}</div></div></div>`;
-          }
-          gallery.appendChild(div);
-          if (window.wwApplyFilter) window.wwApplyFilter();
-        }
+      if (!existingFilters.has(year)) {
+        const btn = document.createElement('button');
+        btn.className = 'filter-btn';
+        btn.dataset.filter = year;
+        btn.textContent = `'${year.slice(2)}`;
+        filterBar.appendChild(btn);
+        existingFilters.add(year);
       }
-    } catch (err) {
-      console.error('Community uploads laden mislukt:', err);
+
+      const idx = document.querySelectorAll(`#gallery .photo.y${year}`).length + 1;
+      const label = `${year} / ${String(idx).padStart(2, '0')}`;
+      const caption = name.replace(/\.[^.]+$/, '').replace(/^\d+-[a-z0-9-]+-/, '').replace(/[-_]/g, ' ') || 'Weekendje Weg';
+
+      const div = document.createElement('div');
+      div.className = `photo y${year}${isVideo ? ' has-video' : ''}`;
+      div.dataset.year = year;
+      if (isVideo) {
+        div.innerHTML =
+          `<div class="photo-inner"><video class="photo-video" src="${url}" muted playsinline preload="metadata"></video>` +
+          `<div class="photo-overlay"><div class="photo-year">${label}</div><div class="photo-caption">${caption}</div></div></div>` +
+          `<div class="video-badge"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div>`;
+      } else {
+        div.innerHTML =
+          `<div class="photo-inner"><img class="photo-img" src="${url}" alt="${caption}" loading="lazy">` +
+          `<div class="photo-overlay"><div class="photo-year">${label}</div><div class="photo-caption">${caption}</div></div></div>`;
+      }
+      gallery.appendChild(div);
     }
+    if (window.wwApplyFilter) window.wwApplyFilter();
   }
 
-  loadCommunityUploads();
+  // 1. meteen tonen wat we de vorige keer al hadden
+  addItems(readCache());
+  // 2. daarna de actuele lijst ophalen en nieuwe foto's toevoegen
+  fetchUploads().then(addItems).catch(err => console.error('Community uploads laden mislukt:', err));
 </script>
 
 

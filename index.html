@@ -2001,26 +2001,46 @@
 
   const IMG_EXTS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
 
-  (async function() {
-    try {
-      const storage = getStorage(initializeApp(firebaseConfig));
-      const rootList = await listAll(ref(storage));
-      const extra = [];
-      for (const yearPrefix of rootList.prefixes) {
-        const year = yearPrefix.name;
-        if (!/^20\d{2}$/.test(year)) continue;
-        const yearList = await listAll(yearPrefix);
-        for (const itemRef of yearList.items) {
-          const i = itemRef.name.lastIndexOf('.');
-          if (!IMG_EXTS.includes(i >= 0 ? itemRef.name.slice(i).toLowerCase() : '')) continue;
-          try { extra.push({ src: await getDownloadURL(itemRef), year }); } catch {}
-        }
-      }
-      if (extra.length && window.wwCarouselAdd) window.wwCarouselAdd(extra);
-    } catch (err) {
-      console.error('Community uploads laden mislukt:', err);
+  // Haalt alle geüploade bestanden op. Alles tegelijk (parallel) in plaats van
+  // één voor één, en de vorige lijst wordt in de browser bewaard zodat de foto's
+  // bij een volgend bezoek meteen zichtbaar zijn.
+  const CACHE_KEY = 'ww_uploads_v1';
+  function readCache() {
+    try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '[]'); } catch { return []; }
+  }
+  function writeCache(list) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(list)); } catch {}
+  }
+  async function fetchUploads() {
+    const storage = getStorage(initializeApp(firebaseConfig));
+    const rootList = await listAll(ref(storage));
+    const years = rootList.prefixes.filter(p => /^20\d{2}$/.test(p.name));
+    const lists = await Promise.all(years.map(p => listAll(p).catch(() => ({ items: [] }))));
+    const refs = [];
+    lists.forEach((l, i) => l.items.forEach(item => refs.push({ year: years[i].name, item })));
+    const out = await Promise.all(refs.map(({ year, item }) =>
+      getDownloadURL(item).then(url => ({ year, name: item.name, url })).catch(() => null)
+    ));
+    const list = out.filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+    writeCache(list);
+    return list;
+  }
+
+  const shown = new Set();
+  function addItems(list) {
+    const extra = [];
+    for (const { year, name, url } of list) {
+      const i = name.lastIndexOf('.');
+      if (!IMG_EXTS.includes(i >= 0 ? name.slice(i).toLowerCase() : '')) continue;
+      if (shown.has(year + '/' + name)) continue;
+      shown.add(year + '/' + name);
+      extra.push({ src: url, year });
     }
-  })();
+    if (extra.length && window.wwCarouselAdd) window.wwCarouselAdd(extra);
+  }
+
+  addItems(readCache());
+  fetchUploads().then(addItems).catch(err => console.error('Community uploads laden mislukt:', err));
 </script>
 
 
