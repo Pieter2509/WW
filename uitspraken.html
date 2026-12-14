@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uitsprakenmuur — Weekendje Weg '27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d100c; --bg-elevated: #161a13; --bg-lift: #1d2218;
+    --ink: #f0ebe0; --ink-soft: #a8a294; --ink-muted: #6a6557;
+    --flame: #ff5e1f; --flame-deep: #d94715; --lime: #c4f04a;
+    --line: rgba(240,235,224,0.08); --line-strong: rgba(240,235,224,0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: 'Manrope', sans-serif; font-weight: 400;
+    line-height: 1.6; min-height: 100vh; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+    opacity: 0.06; z-index: 1; mix-blend-mode: screen;
+  }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)} }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  @keyframes slideIn { from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)} }
+
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index:100;
+    padding: 20px 48px; display: flex; justify-content: space-between; align-items: center;
+    backdrop-filter: blur(16px); background: rgba(13,16,12,0.7);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    text-transform: uppercase; letter-spacing: 0.2em; font-weight: 500;
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--ink);
+  }
+  .logo img { height: 28px; width: auto; border-radius: 4px; }
+  .logo .dot {
+    width: 6px; height: 6px; background: var(--flame); border-radius: 50%;
+    box-shadow: 0 0 12px var(--flame); animation: pulse 2s infinite; flex-shrink: 0;
+  }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: var(--ink-soft); text-decoration: none; font-size: 0.8rem; font-weight: 500;
+    font-family: 'JetBrains Mono', monospace; text-transform: uppercase;
+    letter-spacing: 0.15em; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--flame); }
+  .nav-links a.active { color: var(--lime); }
+
+  main { padding: 120px 48px 80px; max-width: 760px; margin: 0 auto; position: relative; z-index: 2; }
+
+  .page-eyebrow {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+    text-transform: uppercase; letter-spacing: 0.3em; color: var(--flame);
+    margin-bottom: 16px; display: flex; align-items: center; gap: 16px;
+    animation: fadeUp 0.8s 0.1s both;
+  }
+  .page-eyebrow::before { content:""; width:40px; height:1px; background:var(--flame); }
+  .page-title {
+    font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 800;
+    letter-spacing: -0.03em; line-height: 1; text-transform: uppercase;
+    margin-bottom: 8px; animation: fadeUp 0.8s 0.15s both;
+  }
+  .page-sub { font-size: 0.9rem; color: var(--ink-soft); margin-bottom: 32px; animation: fadeUp 0.8s 0.2s both; }
+
+  .sync-bar {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 24px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+    text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-muted);
+    animation: fadeUp 0.8s 0.22s both;
+  }
+  .sync-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; transition: all 0.3s; }
+  .sync-dot.live { background: var(--lime); box-shadow: 0 0 8px rgba(196,240,74,0.5); animation: pulse 2s infinite; }
+  .sync-dot.loading { background: var(--flame); animation: pulse 0.6s infinite; }
+  .sync-dot.offline { background: #ff5e5e; }
+
+
+  main { max-width: 1100px; }
+  .composer {
+    background: var(--bg-elevated); border: 1px solid var(--line-strong); border-radius: 12px;
+    padding: 20px; margin-bottom: 28px; animation: fadeUp 0.8s 0.25s both;
+  }
+  .composer textarea {
+    width: 100%; min-height: 84px; resize: vertical;
+    background: transparent; border: none; outline: none; color: var(--ink);
+    font-family: 'Instrument Serif', serif; font-style: italic; font-size: 1.6rem; line-height: 1.3;
+  }
+  .composer textarea::placeholder { color: var(--ink-muted); }
+  .composer-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .composer select {
+    background: var(--bg); border: 1px solid var(--line-strong); color: var(--ink);
+    font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 11px 12px; border-radius: 8px; outline: none; cursor: pointer;
+  }
+  .composer select:focus { border-color: var(--flame); }
+  .composer .grow { flex: 1; }
+  .composer .count { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--ink-muted); }
+  .btn-post {
+    background: var(--flame); color: #0d100c; border: none; cursor: pointer;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
+    padding: 12px 20px; border-radius: 8px; transition: background 0.2s, transform 0.1s;
+  }
+  .btn-post:hover { background: var(--flame-deep); }
+  .btn-post:active { transform: scale(0.97); }
+  .btn-post:disabled { opacity: 0.5; cursor: default; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 22px; }
+  .chip {
+    background: none; border: 1px solid var(--line-strong); color: var(--ink-soft); cursor: pointer;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em;
+    padding: 8px 14px; border-radius: 100px; transition: all 0.2s;
+  }
+  .chip:hover { border-color: var(--flame); color: var(--flame); }
+  .chip.active { background: var(--flame); border-color: var(--flame); color: #0d100c; }
+  .toolbar .spacer { flex: 1; }
+
+  .wall { columns: 3 300px; column-gap: 16px; }
+  .quote-card {
+    break-inside: avoid; margin-bottom: 16px;
+    background: var(--bg-elevated); border: 1px solid var(--line); border-radius: 12px;
+    padding: 40px 22px 16px; position: relative; animation: slideIn 0.3s both;
+  }
+  .quote-card::before {
+    content: '\201C'; position: absolute; top: 6px; left: 18px;
+    font-family: 'Instrument Serif', serif; font-size: 4rem; line-height: 1; color: var(--flame); opacity: 0.35;
+  }
+  .quote-text { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 1.45rem; line-height: 1.3; position: relative; word-wrap: break-word; }
+  .quote-meta { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+  .quote-who { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--lime); }
+  .quote-year { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--ink-muted); }
+  .quote-meta .spacer { flex: 1; }
+  .btn-lach {
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    background: none; border: 1px solid var(--line-strong); color: var(--ink-soft); border-radius: 100px;
+    padding: 5px 11px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; transition: all 0.2s;
+  }
+  .btn-lach:hover { border-color: var(--flame); color: var(--ink); }
+  .btn-lach.gelachen { border-color: var(--flame); color: var(--flame); }
+  .btn-lach .emo { font-size: 0.95rem; }
+  .btn-del {
+    background: none; border: none; cursor: pointer; color: var(--ink-muted);
+    font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.1em;
+    padding: 4px; opacity: 0; transition: opacity 0.2s, color 0.2s;
+  }
+  .quote-card:hover .btn-del, .btn-del.zeker { opacity: 1; }
+  .btn-del:hover, .btn-del.zeker { color: #ff5e5e; }
+  .empty { text-align: center; color: var(--ink-muted); padding: 60px 20px; display: none; }
+  .empty.zichtbaar { display: block; }
+  @media (hover: none) { .btn-del { opacity: 1; } }
+  @media (max-width: 700px) {
+    nav { padding: 16px 20px; }
+    main { padding: 100px 18px 60px; }
+    .composer textarea { font-size: 1.35rem; }
+    .composer-row .grow { display: none; }
+    .btn-post { width: 100%; }
+  }
+
+  /* ── HAMBURGER MENU (mobiel) ─────────────────────────────────────── */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    z-index: 110;
+  }
+  .hamburger span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: var(--ink);
+    border-radius: 2px;
+    transition: all 0.3s;
+    transform-origin: center;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .nav-drawer {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(13,16,12,0.97);
+    backdrop-filter: blur(20px);
+    z-index: 105;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+  }
+  .nav-drawer.open { display: flex; }
+  .nav-drawer a {
+    color: var(--ink);
+    text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    transition: color 0.2s;
+  }
+  .nav-drawer a:hover { color: var(--flame); }
+  .nav-drawer a.active { color: var(--lime); }
+
+  @media (max-width: 700px) {
+    .hamburger { display: flex; }
+    .nav-links { display: none; }
+  }
+
+  /* Extra menu-item (Uitspraken): iets compacter zodat alles op één regel past */
+  @media (min-width: 701px) and (max-width: 1700px) {
+    .nav-links { gap: clamp(10px, 1.25vw, 24px) !important; }
+    .nav-links a { letter-spacing: 0.08em !important; }
+  }
+  @media (min-width: 701px) and (max-width: 1180px) {
+    .nav-links { gap: 9px !important; }
+    .nav-links a { font-size: 0.66rem !important; letter-spacing: 0.03em !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">
+    <img src="weekendje-weg-logo.png" alt="Weekendje Weg">
+    <span class="dot"></span>Weekendje / Weg
+  </a>
+  <div class="nav-links">
+    <a href="index.html#agenda">Agenda</a>
+    <a href="archief.html">Archief</a>
+    <a href="boodschappen.html">Boodschappen</a>
+    <a href="corvee.html">Corvee</a>
+    <a href="huisje.html">Huisje</a>
+    <a href="route.html">Route</a>
+    <a href="team.html">Team</a>
+    <a href="awards.html">Awards</a>
+    <a href="muziek.html">Muziek</a>
+    <a href="uitspraken.html" class="active">Uitspraken</a>
+    <a href="upload.html">Upload</a>
+    <a href="2027.html">2027</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Menu" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="nav-drawer" id="navDrawer">
+  <a href="index.html#agenda"     onclick="sluitMenu()">Agenda</a>
+  <a href="archief.html"   onclick="sluitMenu()">Archief</a>
+  <a href="boodschappen.html"     onclick="sluitMenu()">Boodschappen</a>
+  <a href="corvee.html"           onclick="sluitMenu()">Corvee</a>
+  <a href="huisje.html"           onclick="sluitMenu()">Huisje</a>
+  <a href="route.html"           onclick="sluitMenu()">Route</a>
+  <a href="team.html"             onclick="sluitMenu()">Team</a>
+  <a href="awards.html"           onclick="sluitMenu()">Awards</a>
+  <a href="muziek.html"           onclick="sluitMenu()">Muziek</a>
+  <a href="uitspraken.html" class="active"           onclick="sluitMenu()">Uitspraken</a>
+  <a href="upload.html"           onclick="sluitMenu()">Upload</a>
+  <a href="2027.html"          onclick="sluitMenu()">2027</a>
+  <a href="contact.html"          onclick="sluitMenu()">Contact</a>
+</div>
+
+<main>
+  <div class="page-eyebrow">Weekendje Weg '27</div>
+  <h1 class="page-title">Uitsprakenmuur</h1>
+  <p class="page-sub">Wat er in het weekend gezegd wordt, komt op de muur. Voor altijd.</p>
+
+  <div class="sync-bar">
+    <div class="sync-dot loading" id="syncDot"></div>
+    <span id="syncText">Verbinden met database...</span>
+  </div>
+
+  <form class="composer" id="composer" autocomplete="off">
+    <textarea id="tekst" maxlength="220" placeholder="&bdquo;Wat werd er gezegd?&rdquo;" required></textarea>
+    <div class="composer-row">
+      <select id="wie" aria-label="Wie zei het?">
+        <option value="">Wie zei het?</option>
+        <option>Daan</option><option>Jip</option><option>Max</option>
+        <option>Pieter</option><option>Roel</option><option>Vince</option>
+        <option>Iemand anders</option>
+      </select>
+      <select id="jaar" aria-label="Welke editie?"></select>
+      <span class="grow"></span>
+      <span class="count" id="count">0 / 220</span>
+      <button class="btn-post" id="btnPost" type="submit">Op de muur</button>
+    </div>
+  </form>
+
+  <div class="toolbar" id="toolbar">
+    <button class="chip active" data-sort="nieuw">Nieuwste</button>
+    <button class="chip" data-sort="lach">Grappigste</button>
+    <span class="spacer"></span>
+    <select id="filterJaar" class="chip" aria-label="Filter op jaar" style="appearance:auto"></select>
+  </div>
+
+  <div class="wall" id="wall"></div>
+  <div class="empty zichtbaar" id="empty">Nog geen uitspraken. Begin maar.</div>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, onValue, push, set, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+  import { firebaseConfig } from "./firebase-config.js";
+
+  const db = getDatabase(initializeApp(firebaseConfig));
+  const muurRef = ref(db, 'uitspraken');
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // Jaren: van 2019 tot de laatste editie die is begonnen (of 2027 als die nog moet komen)
+  const nu = new Date();
+  const huidigeEditie = nu >= new Date('2027-11-25T00:00:00') ? 2027 : Math.max(2019, nu.getFullYear() - (nu.getMonth() < 10 ? 1 : 0));
+  const jaren = []; for (let j = 2027; j >= 2019; j--) jaren.push(j);
+  $('jaar').innerHTML = jaren.map(j => `<option value="${j}"${j === huidigeEditie ? ' selected' : ''}>Editie '${String(j).slice(2)}</option>`).join('');
+  $('filterJaar').innerHTML = '<option value="">Alle jaren</option>' + jaren.map(j => `<option value="${j}">'${String(j).slice(2)}</option>`).join('');
+
+  // Onthoud wat je al grappig vond (per apparaat), zodat je niet blijft spammen
+  const LACH_KEY = 'ww_gelachen';
+  let gelachen = {};
+  try { gelachen = JSON.parse(localStorage.getItem(LACH_KEY) || '{}'); } catch {}
+  const bewaarLach = () => { try { localStorage.setItem(LACH_KEY, JSON.stringify(gelachen)); } catch {} };
+
+  let alle = {}, sortering = 'nieuw';
+
+  function render() {
+    const filter = $('filterJaar').value;
+    let lijst = Object.entries(alle).map(([id, q]) => ({ id, ...q })).filter(q => q.tekst && (!filter || String(q.jaar) === filter));
+    lijst.sort(sortering === 'lach' ? (a, b) => (b.lach || 0) - (a.lach || 0) || b.ts - a.ts : (a, b) => b.ts - a.ts);
+    $('empty').classList.toggle('zichtbaar', lijst.length === 0);
+    $('wall').innerHTML = lijst.map(q => `
+      <article class="quote-card" data-id="${q.id}">
+        <div class="quote-text">${esc(q.tekst)}</div>
+        <div class="quote-meta">
+          <span class="quote-who">${esc(q.wie || 'Onbekend')}</span>
+          <span class="quote-year">'${String(q.jaar || '').slice(2)}</span>
+          <span class="spacer"></span>
+          <button class="btn-del" data-del="${q.id}" title="Verwijderen">Wis</button>
+          <button class="btn-lach${gelachen[q.id] ? ' gelachen' : ''}" data-lach="${q.id}" title="Grappig!"><span class="emo">😂</span>${q.lach || 0}</button>
+        </div>
+      </article>`).join('');
+  }
+
+  onValue(muurRef, (snap) => {
+    alle = snap.val() || {};
+    $('syncDot').className = 'sync-dot live';
+    $('syncText').textContent = 'Live / ' + Object.keys(alle).length + ' uitspraken';
+    render();
+  }, (err) => {
+    console.error(err);
+    $('syncDot').className = 'sync-dot offline';
+    $('syncText').textContent = 'Geen verbinding met de database';
+  });
+
+  $('tekst').addEventListener('input', () => { $('count').textContent = $('tekst').value.length + ' / 220'; });
+  $('composer').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const tekst = $('tekst').value.trim().replace(/^[„"“”']+|[„"“”']+$/g, '').trim();
+    if (!tekst) return;
+    $('btnPost').disabled = true;
+    try {
+      await set(push(muurRef), { tekst, wie: $('wie').value || 'Onbekend', jaar: Number($('jaar').value), lach: 0, ts: Date.now() });
+      $('tekst').value = ''; $('count').textContent = '0 / 220'; $('wie').value = '';
+    } catch (err) {
+      console.error(err);
+      $('syncText').textContent = 'Opslaan mislukt, probeer het opnieuw';
+    }
+    $('btnPost').disabled = false;
+  });
+
+  $('toolbar').addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-sort]'); if (!chip) return;
+    document.querySelectorAll('[data-sort]').forEach(c => c.classList.toggle('active', c === chip));
+    sortering = chip.dataset.sort; render();
+  });
+  $('filterJaar').addEventListener('change', render);
+
+  $('wall').addEventListener('click', async (e) => {
+    const lach = e.target.closest('[data-lach]');
+    if (lach) {
+      const id = lach.dataset.lach;
+      const erbij = gelachen[id] ? -1 : 1;
+      if (erbij > 0) gelachen[id] = 1; else delete gelachen[id];
+      bewaarLach();
+      runTransaction(ref(db, 'uitspraken/' + id + '/lach'), (n) => Math.max(0, (n || 0) + erbij));
+      return;
+    }
+    const del = e.target.closest('[data-del]');
+    if (del) {
+      if (!del.classList.contains('zeker')) {   // eerst bevestigen met een tweede tik
+        del.classList.add('zeker'); del.textContent = 'Zeker?';
+        setTimeout(() => { del.classList.remove('zeker'); del.textContent = 'Wis'; }, 3000);
+        return;
+      }
+      await set(ref(db, 'uitspraken/' + del.dataset.del), null);
+    }
+  });
+</script>
+
+<script>
+  function toggleMenu() {
+    const btn    = document.getElementById('hamburger');
+    const drawer = document.getElementById('navDrawer');
+    btn.classList.toggle('open');
+    drawer.classList.toggle('open');
+    document.body.style.overflow = drawer.classList.contains('open') ? 'hidden' : '';
+  }
+  function sluitMenu() {
+    document.getElementById('hamburger').classList.remove('open');
+    document.getElementById('navDrawer').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+</script>
+</body>
+</html>

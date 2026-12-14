@@ -618,6 +618,38 @@
   .ag-tag.activiteit { border-color: var(--lime); color: var(--lime); }
   .ag-tag.chill { border-color: var(--moss); color: var(--moss); }
 
+
+  /* KAART MET ALLE HUISJES */
+  #kaart { padding-bottom: 0; }
+  .kaart-wrap { display: grid; grid-template-columns: 1fr 320px; gap: 20px; }
+  #huisjesKaart { height: 520px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg-elevated); z-index: 1; }
+  .kaart-lijst { list-style: none; display: flex; flex-direction: column; gap: 8px; max-height: 520px; overflow-y: auto; margin: 0; padding: 0; }
+  .kaart-lijst li {
+    display: grid; grid-template-columns: 54px 1fr; gap: 12px; align-items: center;
+    padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-elevated);
+    cursor: pointer; transition: border-color 0.2s;
+  }
+  .kaart-lijst li:hover, .kaart-lijst li.actief { border-color: var(--flame); }
+  .kaart-lijst .jr { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 1.8rem; line-height: 1; color: var(--flame); }
+  .kaart-lijst .nm { font-weight: 600; font-size: 0.92rem; line-height: 1.3; }
+  .kaart-lijst .pl { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-muted); }
+  .huisje-pin {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--flame); color: #0d100c; display: grid; place-items: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 700;
+    box-shadow: 0 0 0 4px rgba(255,94,31,0.25), 0 0 18px rgba(255,94,31,0.6);
+  }
+  .leaflet-popup-content-wrapper { background: var(--bg-elevated); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 6px; }
+  .leaflet-popup-tip { background: var(--bg-elevated); }
+  .leaflet-popup-content { font-family: 'Manrope', sans-serif; }
+  .leaflet-popup-content .pop-jr { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.12em; color: var(--flame); text-transform: uppercase; }
+  .osm-dark { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) grayscale(0.4); }
+  @media (max-width: 900px) {
+    .kaart-wrap { grid-template-columns: 1fr; }
+    #huisjesKaart { height: 380px; }
+    .kaart-lijst { max-height: none; }
+  }
+
   /* GALLERY */
   .archief-intro { color: var(--ink-soft); max-width: 640px; margin: -40px 0 32px; line-height: 1.6; }
   .archief-intro a { color: var(--flame); }
@@ -956,6 +988,16 @@
     .soundtrack-box { padding: 16px; }
   }
 
+
+  /* Extra menu-item (Uitspraken): iets compacter zodat alles op één regel past */
+  @media (min-width: 701px) and (max-width: 1700px) {
+    .nav-links { gap: clamp(10px, 1.25vw, 24px) !important; }
+    .nav-links a { letter-spacing: 0.08em !important; }
+  }
+  @media (min-width: 701px) and (max-width: 1180px) {
+    .nav-links { gap: 9px !important; }
+    .nav-links a { font-size: 0.66rem !important; letter-spacing: 0.03em !important; }
+  }
 </style>
 </head>
 <body>
@@ -972,6 +1014,7 @@
     <a href="team.html">Team</a>
     <a href="awards.html">Awards</a>
     <a href="muziek.html">Muziek</a>
+    <a href="uitspraken.html">Uitspraken</a>
     <a href="upload.html">Upload</a>
     <a href="2027.html">2027</a>
     <a href="contact.html">Contact</a>
@@ -991,6 +1034,7 @@
   <a href="team.html"        onclick="sluitMenu()">Team</a>
   <a href="awards.html"      onclick="sluitMenu()">Awards</a>
   <a href="muziek.html"           onclick="sluitMenu()">Muziek</a>
+  <a href="uitspraken.html"           onclick="sluitMenu()">Uitspraken</a>
   <a href="upload.html"      onclick="sluitMenu()">Upload</a>
   <a href="2027.html"     onclick="sluitMenu()">2027</a>
   <a href="contact.html"     onclick="sluitMenu()">Contact</a>
@@ -999,6 +1043,18 @@
 
 
 
+
+<section class="block" id="kaart">
+  <div class="section-header">
+    <span class="section-num">// kaart</span>
+    <h2 class="section-title">waar we waren</h2>
+    <span class="section-sub" id="kaartSub">alle huisjes sinds 2019</span>
+  </div>
+  <div class="kaart-wrap">
+    <div id="huisjesKaart" aria-label="Kaart met alle huisjes"></div>
+    <ol class="kaart-lijst" id="kaartLijst"></ol>
+  </div>
+</section>
 
 <section class="block" id="gallerij">
   <div class="section-header">
@@ -1231,6 +1287,87 @@
   document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeLightbox(); });
 })();
+</script>
+
+
+<!-- Leaflet (open source kaarten, geen API-key nodig) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+  // ── KAART MET ALLE HUISJES ─────────────────────────────────────────────
+  // Nieuw huisje? Voeg hier één regel toe. lat/lon: rechtsklik in Google Maps
+  // op het huisje en klik op de coördinaten om ze te kopiëren.
+  const HUISJES = [
+    { jaar: 2019, naam: 'Landal De Lommerbergen', plaats: 'Reuver, NL',          lat: 51.2766, lon: 6.0930 },
+    { jaar: 2020, naam: 'Beneden Sasweg',         plaats: 'De Heen, NL',         lat: 51.6075, lon: 4.2610 },
+    { jaar: 2021, naam: 'Stavelot',               plaats: 'Ardennen, BE',        lat: 50.3946, lon: 5.9306 },
+    // { jaar: 2022, naam: '…', plaats: '…', lat: 0, lon: 0 },   // ← nog invullen
+    { jaar: 2023, naam: 'Rendeux',                plaats: 'Ardennen, BE',        lat: 50.2337, lon: 5.5025 },
+    { jaar: 2024, naam: 'Durbuy',                 plaats: 'Ardennen, BE',        lat: 50.3525, lon: 5.4563 },
+    { jaar: 2025, naam: 'Erezée',                 plaats: 'Ardennen, BE',        lat: 50.2925, lon: 5.5588 },
+    { jaar: 2026, naam: 'Le Nid de Barcenal',     plaats: 'Ciney, BE',           lat: 50.2773125, lon: 5.0945625, link: 'huisje.html' },
+    { jaar: 2027, naam: 'Le Nid de Barcenal',     plaats: 'Ciney, BE',           lat: 50.2773125, lon: 5.0945625, link: 'huisje.html' },
+  ];
+
+  (function () {
+    if (!window.L || !document.getElementById('huisjesKaart')) return;
+    const lijst = [...HUISJES].sort((a, b) => b.jaar - a.jaar);
+    const map = L.map('huisjesKaart', { scrollWheelZoom: false });
+    const esriBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap', maxZoom: 16,
+    }).addTo(map);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }).addTo(map);
+    let tileErrors = 0, switched = false;
+    esriBase.on('tileerror', () => {
+      if (switched || ++tileErrors < 4) return;
+      switched = true;
+      map.eachLayer(l => { if (l instanceof L.TileLayer) map.removeLayer(l); });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 19, className: 'osm-dark' }).addTo(map);
+    });
+
+    // Huisjes op dezelfde plek krijgen één speld met alle jaren
+    const plekken = new Map();
+    lijst.forEach(h => {
+      const key = h.lat.toFixed(4) + ',' + h.lon.toFixed(4);
+      if (!plekken.has(key)) plekken.set(key, { ...h, jaren: [] });
+      plekken.get(key).jaren.push(h.jaar);
+    });
+
+    const markers = {};
+    const bounds = [];
+    plekken.forEach((p, key) => {
+      const label = p.jaren.length > 1 ? p.jaren.length + '×' : "'" + String(p.jaren[0]).slice(2);
+      const icon = L.divIcon({ className: '', html: `<div class="huisje-pin">${label}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] });
+      const jaren = p.jaren.sort().map(j => "'" + String(j).slice(2)).join(' / ');
+      const m = L.marker([p.lat, p.lon], { icon }).addTo(map)
+        .bindPopup(`<div class="pop-jr">Editie ${jaren}</div><strong>${p.naam}</strong><br>${p.plaats}${p.link ? `<br><a href="${p.link}">Bekijk het huisje &rarr;</a>` : ''}`);
+      markers[key] = m;
+      bounds.push([p.lat, p.lon]);
+    });
+
+    function pasAan() {
+      if (bounds.length === 1) map.setView(bounds[0], 10);
+      else if (bounds.length) map.fitBounds(bounds, { padding: [50, 50], maxZoom: 10 });
+      else map.setView([50.5, 5.2], 7);
+    }
+    pasAan();
+    window.addEventListener('load', () => { map.invalidateSize(); pasAan(); });
+
+    document.getElementById('kaartSub').textContent =
+      HUISJES.length + (HUISJES.length === 1 ? ' editie' : ' edities') + ' / ' + plekken.size + (plekken.size === 1 ? ' plek' : ' plekken');
+    const ol = document.getElementById('kaartLijst');
+    ol.innerHTML = lijst.map(h => `
+      <li data-key="${h.lat.toFixed(4) + ',' + h.lon.toFixed(4)}">
+        <span class="jr">'${String(h.jaar).slice(2)}</span>
+        <span><span class="nm">${h.naam}</span><br><span class="pl">${h.plaats}</span></span>
+      </li>`).join('');
+    ol.addEventListener('click', (e) => {
+      const li = e.target.closest('li'); if (!li) return;
+      ol.querySelectorAll('li').forEach(x => x.classList.toggle('actief', x === li));
+      const m = markers[li.dataset.key];
+      if (m) { map.flyTo(m.getLatLng(), 11, { duration: 0.8 }); m.openPopup(); }
+    });
+  })();
 </script>
 
 <!-- Community uploads: vult de galerij aan met foto's/video's die via upload.html zijn toegevoegd -->

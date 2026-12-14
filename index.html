@@ -717,6 +717,56 @@
     .carousel-nav.next { right: 10px; }
   }
 
+
+  /* AGENDA-KNOPPEN */
+  .cal-add { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; }
+  .cal-add-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; text-transform: uppercase;
+    letter-spacing: 0.2em; color: var(--ink-muted); margin-right: 4px;
+  }
+  .cal-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 16px; border-radius: 100px;
+    border: 1px solid var(--line-strong); background: rgba(13,16,12,0.55); backdrop-filter: blur(8px);
+    color: var(--ink); text-decoration: none;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .cal-btn svg { width: 14px; height: 14px; }
+  .cal-btn:hover { border-color: var(--flame); color: var(--flame); }
+
+  /* UITSPRAKEN-TICKER */
+  .quote-ticker {
+    display: none; align-items: center; gap: 0;
+    position: relative; z-index: 2;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    background: var(--bg-elevated);
+    color: var(--ink); text-decoration: none; overflow: hidden;
+  }
+  .quote-ticker.has-quotes { display: flex; }
+  .quote-ticker-tag, .quote-ticker-more {
+    flex-shrink: 0; padding: 16px 22px; position: relative; z-index: 2; background: var(--bg-elevated);
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.2em;
+  }
+  .quote-ticker-tag { color: var(--flame); border-right: 1px solid var(--line); }
+  .quote-ticker-more { color: var(--ink-muted); border-left: 1px solid var(--line); transition: color 0.2s; }
+  .quote-ticker:hover .quote-ticker-more { color: var(--flame); }
+  .quote-ticker-track { flex: 1; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  .quote-ticker-inner { display: inline-flex; white-space: nowrap; animation: ticker 60s linear infinite; }
+  .quote-ticker:hover .quote-ticker-inner { animation-play-state: paused; }
+  .quote-ticker-item { padding: 0 34px; font-family: 'Instrument Serif', serif; font-style: italic; font-size: 1.25rem; }
+  .quote-ticker-item .who {
+    font-family: 'JetBrains Mono', monospace; font-style: normal; font-size: 0.68rem;
+    text-transform: uppercase; letter-spacing: 0.15em; color: var(--lime); margin-left: 10px;
+  }
+  .quote-ticker-item::after { content: '✦'; color: var(--flame); font-style: normal; font-size: 0.8rem; margin-left: 34px; }
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (max-width: 700px) {
+    .quote-ticker-more { display: none; }
+    .quote-ticker-tag { padding: 14px; font-size: 0.6rem; }
+    .quote-ticker-item { font-size: 1.05rem; padding: 0 22px; }
+  }
+
   /* GALLERY */
   .filter-bar {
     display: flex;
@@ -1053,6 +1103,16 @@
     .soundtrack-box { padding: 16px; }
   }
 
+
+  /* Extra menu-item (Uitspraken): iets compacter zodat alles op één regel past */
+  @media (min-width: 701px) and (max-width: 1700px) {
+    .nav-links { gap: clamp(10px, 1.25vw, 24px) !important; }
+    .nav-links a { letter-spacing: 0.08em !important; }
+  }
+  @media (min-width: 701px) and (max-width: 1180px) {
+    .nav-links { gap: 9px !important; }
+    .nav-links a { font-size: 0.66rem !important; letter-spacing: 0.03em !important; }
+  }
 </style>
 </head>
 <body>
@@ -1069,6 +1129,7 @@
     <a href="team.html">Team</a>
     <a href="awards.html">Awards</a>
     <a href="muziek.html">Muziek</a>
+    <a href="uitspraken.html">Uitspraken</a>
     <a href="upload.html">Upload</a>
     <a href="2027.html">2027</a>
     <a href="contact.html">Contact</a>
@@ -1088,6 +1149,7 @@
   <a href="team.html"        onclick="sluitMenu()">Team</a>
   <a href="awards.html"      onclick="sluitMenu()">Awards</a>
   <a href="muziek.html"           onclick="sluitMenu()">Muziek</a>
+  <a href="uitspraken.html"           onclick="sluitMenu()">Uitspraken</a>
   <a href="upload.html"      onclick="sluitMenu()">Upload</a>
   <a href="2027.html"     onclick="sluitMenu()">2027</a>
   <a href="contact.html"     onclick="sluitMenu()">Contact</a>
@@ -1154,8 +1216,26 @@
       <span class="dot"></span>
       25.11.2027 / 12:00
     </div>
+    <div class="cal-add">
+      <span class="cal-add-label">Zet in je agenda</span>
+      <a class="cal-btn" href="weekendje-weg-2027.ics" download="weekendje-weg-2027.ics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        iPhone / Outlook
+      </a>
+      <a class="cal-btn" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Weekendje+Weg+%2727+%28editie+9%29&amp;dates=20271125T110000Z%2F20271128T190000Z&amp;details=Editie+negen%21+Planning%2C+corvee+en+boodschappen%3A+https%3A%2F%2Fweekendjeweg.fun&amp;location=Le+Nid+de+Barcenal%2C+Ciney+%2873GV%2BWR%29%2C+Belgi%C3%AB" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Google Agenda
+      </a>
+    </div>
   </div>
 </header>
+
+<!-- UITSPRAKEN-TICKER: gevuld vanuit de uitsprakenmuur (uitspraken.html) -->
+<a class="quote-ticker" id="quoteTicker" href="uitspraken.html" aria-label="Naar de uitsprakenmuur">
+  <span class="quote-ticker-tag">Uitsprakenmuur</span>
+  <div class="quote-ticker-track"><div class="quote-ticker-inner" id="quoteTickerInner"></div></div>
+  <span class="quote-ticker-more">Naar de muur &rarr;</span>
+</a>
 
 <section class="block" id="agenda">
   <div class="section-header">
@@ -1991,6 +2071,35 @@
     if (items.length) show(0); else tag.textContent = 'Nog geen foto\'s';
     requestAnimationFrame(loop);
   })();
+</script>
+
+
+<!-- Uitspraken-ticker: leest de uitsprakenmuur uit de Firebase Realtime Database -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+  import { firebaseConfig } from "./firebase-config.js";
+
+  const ticker = document.getElementById('quoteTicker');
+  const inner = document.getElementById('quoteTickerInner');
+  const esc = (t) => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  try {
+    const db = getDatabase(initializeApp(firebaseConfig, 'uitspraken-ticker'));
+    onValue(ref(db, 'uitspraken'), (snap) => {
+      const list = Object.values(snap.val() || {}).filter(q => q && q.tekst);
+      if (!list.length) { ticker.classList.remove('has-quotes'); return; }
+      for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+      const html = list.slice(0, 25).map(q =>
+        `<span class="quote-ticker-item">&bdquo;${esc(q.tekst)}&rdquo;<span class="who">${esc(q.wie || 'onbekend')}${q.jaar ? " / '" + String(q.jaar).slice(2) : ''}</span></span>`
+      ).join('');
+      inner.innerHTML = html + html; // twee keer, voor een naadloze lus
+      inner.style.animationDuration = Math.max(30, list.slice(0, 25).length * 9) + 's';
+      ticker.classList.add('has-quotes');
+    });
+  } catch (err) {
+    console.error('Uitspraken laden mislukt:', err);
+  }
 </script>
 
 <!-- Community uploads: foto's die via upload.html zijn toegevoegd komen ook in de carousel -->

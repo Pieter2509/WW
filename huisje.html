@@ -750,6 +750,16 @@
     .hamburger { display: flex; }
     .nav-links { display: none; }
   }
+
+  /* Extra menu-item (Uitspraken): iets compacter zodat alles op één regel past */
+  @media (min-width: 701px) and (max-width: 1700px) {
+    .nav-links { gap: clamp(10px, 1.25vw, 24px) !important; }
+    .nav-links a { letter-spacing: 0.08em !important; }
+  }
+  @media (min-width: 701px) and (max-width: 1180px) {
+    .nav-links { gap: 9px !important; }
+    .nav-links a { font-size: 0.66rem !important; letter-spacing: 0.03em !important; }
+  }
 </style>
 <script>
   // Foto's van het huisje: eerst de eigen kopie in /huisje, anders de site van de verhuurder
@@ -784,6 +794,7 @@
     <a href="team.html">Team</a>
     <a href="awards.html">Awards</a>
     <a href="muziek.html">Muziek</a>
+    <a href="uitspraken.html">Uitspraken</a>
     <a href="upload.html">Upload</a>
     <a href="2027.html">2027</a>
     <a href="contact.html">Contact</a>
@@ -803,6 +814,7 @@
   <a href="team.html"             onclick="sluitMenu()">Team</a>
   <a href="awards.html"           onclick="sluitMenu()">Awards</a>
   <a href="muziek.html"           onclick="sluitMenu()">Muziek</a>
+  <a href="uitspraken.html"           onclick="sluitMenu()">Uitspraken</a>
   <a href="upload.html"           onclick="sluitMenu()">Upload</a>
   <a href="2027.html"          onclick="sluitMenu()">2027</a>
   <a href="contact.html"          onclick="sluitMenu()">Contact</a>

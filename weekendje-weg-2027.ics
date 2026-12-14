@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Weekendje Weg//weekendjeweg.fun//NL
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Weekendje Weg
+BEGIN:VEVENT
+UID:weekendje-weg-2027@weekendjeweg.fun
+DTSTAMP:20261214T120000Z
+DTSTART:20271125T110000Z
+DTEND:20271128T190000Z
+SUMMARY:Weekendje Weg '27 (editie 9)
+LOCATION:Le Nid de Barcenal\, Ciney (73GV+WR)\, België
+GEO:50.2773125;5.0945625
+DESCRIPTION:Editie negen! Do 25 t/m zo 28 november 2027 in Le Nid de Barcen
+ al (Ciney). Planning\, corvee en boodschappen: https://weekendjeweg.fun
+URL:https://weekendjeweg.fun
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Over een week: Weekendje Weg!
+TRIGGER:-P7D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Morgen: Weekendje Weg!
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
