@@ -639,11 +639,20 @@
     font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 700;
     box-shadow: 0 0 0 4px rgba(255,94,31,0.25), 0 0 18px rgba(255,94,31,0.6);
   }
-  .leaflet-popup-content-wrapper { background: var(--bg-elevated); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 6px; }
-  .leaflet-popup-tip { background: var(--bg-elevated); }
-  .leaflet-popup-content { font-family: 'Manrope', sans-serif; }
-  .leaflet-popup-content .pop-jr { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.12em; color: var(--flame); text-transform: uppercase; }
+  #huisjesKaart .leaflet-popup-content-wrapper { background: var(--bg-elevated); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 6px; }
+  #huisjesKaart .leaflet-popup-tip { background: var(--bg-elevated); }
+  #huisjesKaart .leaflet-popup-content { font-family: 'Manrope', sans-serif; }
+  #huisjesKaart .leaflet-popup-content a { color: var(--flame); }
+  #huisjesKaart .leaflet-popup-close-button { color: var(--ink-muted); }
+  #huisjesKaart .leaflet-popup-content .pop-jr { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.12em; color: var(--flame); text-transform: uppercase; }
   .osm-dark { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) grayscale(0.4); }
+  #huisjesKaart .leaflet-control-layers {
+    background: rgba(13,16,12,0.85) !important; backdrop-filter: blur(8px);
+    border: 1px solid var(--line-strong) !important; border-radius: 8px !important; color: var(--ink) !important;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  #huisjesKaart .leaflet-control-layers label { display: flex; align-items: center; gap: 6px; cursor: pointer; margin: 2px 0; }
+  #huisjesKaart .leaflet-control-layers input { accent-color: var(--flame); }
   @media (max-width: 900px) {
     .kaart-wrap { grid-template-columns: 1fr; }
     #huisjesKaart { height: 380px; }
@@ -1305,24 +1314,47 @@
     { jaar: 2023, naam: 'Rendeux',                plaats: 'Ardennen, BE',        lat: 50.2337, lon: 5.5025 },
     { jaar: 2024, naam: 'Durbuy',                 plaats: 'Ardennen, BE',        lat: 50.3525, lon: 5.4563 },
     { jaar: 2025, naam: 'Erezée',                 plaats: 'Ardennen, BE',        lat: 50.2925, lon: 5.5588 },
-    { jaar: 2026, naam: 'Le Nid de Barcenal',     plaats: 'Ciney, BE',           lat: 50.2773125, lon: 5.0945625, link: 'huisje.html' },
-    { jaar: 2027, naam: 'Le Nid de Barcenal',     plaats: 'Ciney, BE',           lat: 50.2773125, lon: 5.0945625, link: 'huisje.html' },
+    { jaar: 2026, naam: 'Le Nid de Barcenal',     plaats: 'Ciney, BE',           lat: 50.2773125, lon: 5.0945625, link: 'huisje.html', exact: true },
+    { jaar: 2027, naam: 'Le Nid de Barcenal',     plaats: 'Ciney, BE',           lat: 50.2773125, lon: 5.0945625, link: 'huisje.html', exact: true },
   ];
 
   (function () {
     if (!window.L || !document.getElementById('huisjesKaart')) return;
     const lijst = [...HUISJES].sort((a, b) => b.jaar - a.jaar);
-    const map = L.map('huisjesKaart', { scrollWheelZoom: false });
-    const esriBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    const map = L.map('huisjesKaart', { scrollWheelZoom: false, maxZoom: 18 });
+    const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+
+    // Laag 1: donkere kaart (zelfde stijl als de rest van de site)
+    const donkerBase = L.tileLayer(ESRI + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
       attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap', maxZoom: 16,
-    }).addTo(map);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }).addTo(map);
+    });
+    const donkerLabels = L.tileLayer(ESRI + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 });
+    const donker = L.layerGroup([donkerBase, donkerLabels]);
+
+    // Laag 2: satelliet (Esri World Imagery, gratis en zonder API-key) met plaatsnamen erover
+    const satelliet = L.layerGroup([
+      L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Satelliet &copy; Esri, Maxar, Earthstar Geographics', maxZoom: 18,
+      }),
+      L.tileLayer(ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18 }),
+    ]);
+
+    // Onthoud de laatst gekozen weergave
+    let gekozen = 'kaart';
+    try { gekozen = localStorage.getItem('ww_kaartlaag') || 'kaart'; } catch {}
+    (gekozen === 'satelliet' ? satelliet : donker).addTo(map);
+    L.control.layers({ 'Kaart': donker, 'Satelliet': satelliet }, null, { position: 'topright', collapsed: false }).addTo(map);
+    map.on('baselayerchange', (e) => {
+      try { localStorage.setItem('ww_kaartlaag', e.name === 'Satelliet' ? 'satelliet' : 'kaart'); } catch {}
+    });
+
+    // Terugval naar OpenStreetMap als de donkere Esri-kaart niet laadt
     let tileErrors = 0, switched = false;
-    esriBase.on('tileerror', () => {
+    donkerBase.on('tileerror', () => {
       if (switched || ++tileErrors < 4) return;
       switched = true;
-      map.eachLayer(l => { if (l instanceof L.TileLayer) map.removeLayer(l); });
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 19, className: 'osm-dark' }).addTo(map);
+      donker.clearLayers();
+      donker.addLayer(L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 19, className: 'osm-dark' }));
     });
 
     // Huisjes op dezelfde plek krijgen één speld met alle jaren
@@ -1365,7 +1397,9 @@
       const li = e.target.closest('li'); if (!li) return;
       ol.querySelectorAll('li').forEach(x => x.classList.toggle('actief', x === li));
       const m = markers[li.dataset.key];
-      if (m) { map.flyTo(m.getLatLng(), 11, { duration: 0.8 }); m.openPopup(); }
+      const h = HUISJES.find(x => (x.lat.toFixed(4) + ',' + x.lon.toFixed(4)) === li.dataset.key);
+      // Exacte locatie: inzoomen tot op het huisje. Alleen een dorp bekend: wat verder uitgezoomd.
+      if (m) { map.flyTo(m.getLatLng(), h && h.exact ? 17 : 12, { duration: 0.8 }); m.openPopup(); }
     });
   })();
 </script>
